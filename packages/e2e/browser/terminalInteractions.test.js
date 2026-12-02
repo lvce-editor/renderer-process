@@ -84,3 +84,42 @@ for (const modifiers of [[], ['Control'], ['Alt']]) {
     }
   })
 }
+
+test('Ctrl+Shift+C copies the terminal selection without sending a shell interrupt', async () => {
+  const page = await browser.newPage({ permissions: ['clipboard-read', 'clipboard-write'] })
+  try {
+    await page.route('http://localhost/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }))
+    await page.goto('http://localhost/')
+    await page.addStyleTag({ content: `${css} .XtermTerminal { width: 800px; height: 340px; }` })
+    await page.addScriptTag({ content: bundle })
+    await page.evaluate(`(async () => {
+      globalThis.inputs = []
+      globalThis.state = ViewletTerminal.create()
+      document.body.append(state.$Viewlet)
+      await ViewletTerminal.setTerminal(state, 42)
+      await new Promise(resolve => state.terminal.write('before copy me after', resolve))
+      state.terminal.select(7, 0, 7)
+      ViewletTerminal.focus(state)
+      await navigator.clipboard.writeText('original clipboard')
+    })()`)
+    assert.equal(await page.evaluate('state.terminal.getSelection()'), 'copy me')
+
+    // The shortcut must work even when the host never dispatches a native copy event.
+    await page.locator('.xterm-helper-textarea').dispatchEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: true,
+      key: 'C',
+      shiftKey: true,
+    })
+    assert.equal(await page.evaluate('navigator.clipboard.readText()'), 'copy me')
+    assert.deepEqual(await page.evaluate('inputs'), [])
+
+    await page.evaluate('state.terminal.clearSelection()')
+    await page.keyboard.press('Control+c')
+    assert.deepEqual(await page.evaluate('inputs'), [[42, '\u0003']])
+    await page.evaluate('ViewletTerminal.dispose(state)')
+  } finally {
+    await page.close()
+  }
+})

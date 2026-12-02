@@ -1,4 +1,5 @@
 import * as Assert from '../Assert/Assert.ts'
+import * as ClipBoard from '../ClipBoard/ClipBoard.ts'
 import * as ForwardCommand from '../ForwardCommand/ForwardCommand.ts'
 
 const defaultColumns = 80
@@ -54,6 +55,20 @@ const createTerminal = async (uid, cursorBlink: boolean = false) => {
     cursorBlink,
     rows: defaultRows,
     theme: getTerminalTheme(),
+  })
+  terminal.attachCustomKeyEventHandler((event) => {
+    const { altKey, ctrlKey, key, metaKey, shiftKey, type } = event
+    if (type !== 'keydown' || !ctrlKey || !shiftKey || altKey || metaKey || key.toLowerCase() !== 'c') {
+      return true
+    }
+    const selection = terminal.getSelection()
+    if (!selection) {
+      return true
+    }
+    event.preventDefault()
+    event.stopPropagation()
+    void ClipBoard.writeText(selection)
+    return false
   })
   const fitAddon = new FitAddon()
   terminal.loadAddon(fitAddon)

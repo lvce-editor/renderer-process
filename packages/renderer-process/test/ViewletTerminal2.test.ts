@@ -52,6 +52,7 @@ class MockResizeObserver {
 }
 
 class MockTerminal {
+  attachCustomKeyEventHandler = jest.fn()
   reset = jest.fn()
   resize = jest.fn()
   public addons: any[] = []
