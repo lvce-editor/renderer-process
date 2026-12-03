@@ -17,8 +17,7 @@ export const dispose = (uid: number): void => {
 // The owner controls the lifetime; events can target the component owning a widget.
 export const register = (uid: number, targetUid: number, listeners: readonly OutsideEventListener[]): void => {
   dispose(uid)
-  const root = getViewletInstance(uid)?.state.$Viewlet
-  if (!root) {
+  if (!getViewletInstance(uid)?.state.$Viewlet) {
     return
   }
   let active = true
@@ -45,15 +44,22 @@ export const register = (uid: number, targetUid: number, listeners: readonly Out
     }
     const handleEvent = (event: Event): void => {
       if (event.type === 'focusout') {
+        // setDom2 replaces the root element, so resolve the current root at event time
+        // instead of binding to the element that existed when listeners were registered.
+        const currentRoot = getViewletInstance(uid)?.state.$Viewlet
+        if (!currentRoot || !(event.target instanceof Node) || !currentRoot.contains(event.target)) {
+          return
+        }
         // DOM replacement can briefly clear focus before a following focus command.
         queueMicrotask(() => notify(document.activeElement))
       } else {
         notify(event.target)
       }
     }
-    const target = event === 'focusout' ? root : document
-    target.addEventListener(event, handleEvent)
-    removals.push(() => target.removeEventListener(event, handleEvent))
+    // Focusout is captured on the document so that the listener survives root replacement.
+    const capture = event === 'focusout'
+    document.addEventListener(event, handleEvent, capture)
+    removals.push(() => document.removeEventListener(event, handleEvent, capture))
   }
   cleanups.set(uid, () => {
     active = false
