@@ -98,3 +98,104 @@ test('focus leaving the widget dismisses it after focus restoration has settled'
     notify.mockClear()
   }
 })
+
+const setWidgetDom = () => {
+  Viewlet.executeCommands([
+    ['Viewlet.setDom2', widgetUid, [{ childCount: 0, className: 'WidgetContent', tabIndex: -1, type: VirtualDomElements.Div }]],
+  ])
+}
+
+test('focus moving outside after root replacement still dismisses without re-registering', async () => {
+  const notify = jest.mocked(ExecuteViewletCommand.executeViewletCommand)
+  try {
+    const oldRoot = getViewletInstance(widgetUid).state.$Viewlet
+    setWidgetDom()
+    const newRoot = getViewletInstance(widgetUid).state.$Viewlet
+    expect(newRoot).not.toBe(oldRoot)
+    expect(newRoot.isConnected).toBe(true)
+    newRoot.focus()
+    expect(document.activeElement).toBe(newRoot)
+    const outside = document.createElement('button')
+    document.body.append(outside)
+    outside.focus()
+    await Promise.resolve()
+    expect(notify).toHaveBeenCalledTimes(1)
+    expect(notify).toHaveBeenCalledWith(ownerUid, 'dismiss', false)
+  } finally {
+    notify.mockClear()
+  }
+})
+
+test('focus moving inside the replaced root does not dismiss', async () => {
+  const notify = jest.mocked(ExecuteViewletCommand.executeViewletCommand)
+  try {
+    Viewlet.executeCommands([
+      [
+        'Viewlet.setDom2',
+        widgetUid,
+        [
+          { childCount: 2, className: 'WidgetContent', tabIndex: -1, type: VirtualDomElements.Div },
+          { childCount: 0, className: 'First', type: VirtualDomElements.Button },
+          { childCount: 0, className: 'Second', type: VirtualDomElements.Button },
+        ],
+      ],
+    ])
+    const root: HTMLElement = getViewletInstance(widgetUid).state.$Viewlet
+    root.querySelector<HTMLButtonElement>('.First')!.focus()
+    root.querySelector<HTMLButtonElement>('.Second')!.focus()
+    await Promise.resolve()
+    expect(notify).not.toHaveBeenCalled()
+  } finally {
+    notify.mockClear()
+  }
+})
+
+test('focus leaving an unrelated element does not dismiss', async () => {
+  const notify = jest.mocked(ExecuteViewletCommand.executeViewletCommand)
+  try {
+    const first = document.createElement('button')
+    const second = document.createElement('button')
+    document.body.append(first, second)
+    first.focus()
+    second.focus()
+    await Promise.resolve()
+    expect(notify).not.toHaveBeenCalled()
+  } finally {
+    notify.mockClear()
+  }
+})
+
+test('re-registration replaces previous listeners', async () => {
+  const notify = jest.mocked(ExecuteViewletCommand.executeViewletCommand)
+  try {
+    renderWidget()
+    renderWidget()
+    const root = getViewletInstance(widgetUid).state.$Viewlet
+    root.focus()
+    const outside = document.createElement('button')
+    document.body.append(outside)
+    outside.focus()
+    await Promise.resolve()
+    expect(notify).toHaveBeenCalledTimes(1)
+    document.body.click()
+    expect(notify).toHaveBeenCalledTimes(2)
+  } finally {
+    notify.mockClear()
+  }
+})
+
+test('disposal removes the document focusout listener', async () => {
+  const notify = jest.mocked(ExecuteViewletCommand.executeViewletCommand)
+  try {
+    const root = getViewletInstance(widgetUid).state.$Viewlet
+    root.focus()
+    const outside = document.createElement('button')
+    document.body.append(outside)
+    Viewlet.executeCommands([['Viewlet.dispose', widgetUid]])
+    outside.focus()
+    await Promise.resolve()
+    expect(notify).not.toHaveBeenCalled()
+  } finally {
+    notify.mockClear()
+  }
+})
