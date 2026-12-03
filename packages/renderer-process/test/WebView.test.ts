@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { beforeAll, beforeEach, expect, test } from '@jest/globals'
 import * as WebView from '../src/parts/WebView/WebView.ts'
 import * as WebViewState from '../src/parts/WebViewState/WebViewState.ts'

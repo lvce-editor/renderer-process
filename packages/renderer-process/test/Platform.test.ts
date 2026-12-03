@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import * as Platform from '../src/parts/Platform/Platform.ts'
 import * as PlatformType from '../src/parts/PlatformType/PlatformType.ts'

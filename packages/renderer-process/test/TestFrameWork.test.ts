@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { beforeEach, expect, test } from '@jest/globals'
 import * as ElementActions from '../src/parts/TestFrameWork/ElementActions.ts'
 import * as TestFrameWork from '../src/parts/TestFrameWork/TestFrameWork.ts'

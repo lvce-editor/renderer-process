@@ -11,5 +11,5 @@ export const create = () => {
 
 export const setDom = (state, dom) => {
   const { $Viewlet } = state
-  VirtualDom.renderInto($Viewlet, dom, ViewletDebugConsoleEvents)
+  VirtualDom.renderInto($Viewlet, dom, { eventMap: ViewletDebugConsoleEvents })
 }

@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { afterEach, expect, test } from '@jest/globals'
 import { getConfiguredSyntaxHighlightingWorkerUrl } from '../src/parts/GetConfiguredSyntaxHighlightingWorkerUrl/GetConfiguredSyntaxHighlightingWorkerUrl.ts'
 

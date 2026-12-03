@@ -24,8 +24,10 @@ export const create = async ({ method, ...options }) => {
 
 export const dispose = (id: number): void => {
   const worker = ModuleWorkerState.remove(id)
-  if (worker) {
-    WorkerRegistry.remove(worker)
-    worker.terminate()
+  if (!worker) {
+    return
   }
+
+  WorkerRegistry.remove(worker)
+  worker.terminate()
 }

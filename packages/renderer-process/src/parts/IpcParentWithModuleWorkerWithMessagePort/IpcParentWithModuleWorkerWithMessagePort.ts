@@ -59,7 +59,7 @@ export const create = async (
   }
   const worker = rpc.ipc?._rawIpc
   if (worker) {
-    WorkerRegistry.track(worker, generation, trackedWorker)
+    WorkerRegistry.track(worker, { startedIn: generation, trackedWorker })
   } else {
     WorkerRegistry.discard(trackedWorker)
   }

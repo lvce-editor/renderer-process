@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import * as DropData from '../src/parts/DropData/DropData.ts'
 import { createDropSession } from '../src/parts/TestFrameWork/CreateDropSession.ts'

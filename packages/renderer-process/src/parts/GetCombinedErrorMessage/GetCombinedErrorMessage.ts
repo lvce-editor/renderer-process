@@ -1,6 +1,6 @@
 export const getCombinedErrorMessage = (error, message) => {
   // DOMException.toString is different from what is displayed in console
-  if (error && error instanceof DOMException && message) {
+  if (error && message && error instanceof DOMException) {
     return `${message} DOMException: ${error.message}`
   }
   if (message) {

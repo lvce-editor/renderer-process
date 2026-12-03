@@ -1,12 +1,12 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'explorer.open'
+export const name = 'viewlet.explorer.open'
 
-export const test: Test = async ({ expect, FileSystem, Locator, SideBar, Workspace }) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/test.css`, `abc`)
-  await Workspace.setPath(tmpDir)
+  await Command.execute('Workspace.setUri', tmpDir)
 
   // act
   await SideBar.open('Explorer')

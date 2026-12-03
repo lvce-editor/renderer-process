@@ -261,8 +261,8 @@ export const focusSelectorAfterRender = (viewletId, selector) => {
 }
 
 /**
- * @deprecated
- */
+@deprecated
+*/
 export const refresh = (viewletId, viewletContext) => {
   const instance = getViewletInstance(viewletId)
   if (instance) {
@@ -423,7 +423,7 @@ const setDom = (viewletId, dom) => {
   }
   const { Events } = instance.factory
   const { $Viewlet } = instance.state
-  VirtualDom.renderInto($Viewlet, dom, Events)
+  VirtualDom.renderInto($Viewlet, dom, { eventMap: Events })
 }
 
 const setDom2 = (viewletId, dom) => {
@@ -486,10 +486,12 @@ const waitForElement = (selector: string): Promise<Element> => {
   const { promise, resolve } = Promises.withResolvers<Element>()
   const observer = new MutationObserver(() => {
     const element = document.querySelector(selector)
-    if (element) {
-      observer.disconnect()
-      resolve(element)
+    if (!element) {
+      return
     }
+
+    observer.disconnect()
+    resolve(element)
   })
 
   observer.observe(document.body, {
@@ -572,8 +574,8 @@ export const dispose = (id) => {
 }
 
 /**
- * @deprecated
- */
+@deprecated
+*/
 export const replace = () => {
   // TODO maybe check if viewlet can be recycled
 }
@@ -599,8 +601,8 @@ export const handleError = (id, parentId, message) => {
 }
 
 /**
- * @deprecated
- */
+@deprecated
+*/
 export const appendViewlet = (parentId, childId, focus) => {
   if (parentId === 'Widget') {
     // TODO
@@ -667,10 +669,7 @@ const appendWithReferenceNodes = ($Parent, $Child, childId, referenceNodes) => {
     $Parent.append($Child)
     return false
   }
-  if (appendAfterPreviousReference(referenceNodes, childIndex, $Child)) {
-    return true
-  }
-  if (appendBeforeNextReference(referenceNodes, childIndex, $Child)) {
+  if (appendAfterPreviousReference(referenceNodes, childIndex, $Child) || appendBeforeNextReference(referenceNodes, childIndex, $Child)) {
     return true
   }
   $Parent.append($Child)
@@ -725,13 +724,8 @@ const applyLateFocusMaybe = () => {
   const { id, selector } = focusCallback
   resetFocusCallback()
   const instance = getViewletInstance(id)
-  if (instance) {
-    const { $Viewlet } = instance.state
-    const $Element = $Viewlet.querySelector(selector)
-    if ($Element) {
-      $Element.focus()
-    }
-  }
+  const $Element = instance?.state.$Viewlet.querySelector(selector)
+  $Element?.focus()
 }
 
 const appendToBody = (childId) => {

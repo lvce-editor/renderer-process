@@ -68,10 +68,10 @@ const getFirefoxStackMatch = (line) => {
 }
 
 /**
- *
- * @param {readonly string[]} lines
- * @returns
- */
+
+@param {readonly string[]} lines
+@returns
+*/
 const getFile = (lines) => {
   for (const line of lines) {
     if (RE_PATH_1.test(line) || RE_PATH_2.test(line) || getFirefoxStackMatch(line)) {

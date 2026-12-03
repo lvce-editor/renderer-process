@@ -9,8 +9,8 @@ import * as VirtualDom from '../VirtualDom/VirtualDom.ts'
 import * as ViewletPanelEvents from './ViewletPanelEvents.ts'
 
 /**
- * @enum {string}
- */
+@enum {string}
+*/
 const UiStrings = {
   Close: 'Close',
   Maximize: 'Maximize',
@@ -94,10 +94,12 @@ export const dispose = (state) => {
     state.$PanelTabs.remove()
     state.$PanelTabs = undefined
   }
-  if (state.$PanelHeader) {
-    state.$PanelHeader.remove()
-    state.$PanelHeader = undefined
+  if (!state.$PanelHeader) {
+    return
   }
+
+  state.$PanelHeader.remove()
+  state.$PanelHeader = undefined
 }
 
 export const setSelectedIndex = (state, oldIndex, newIndex) => {
@@ -106,11 +108,12 @@ export const setSelectedIndex = (state, oldIndex, newIndex) => {
     const $PanelTab = $PanelTabs.children[oldIndex]
     $PanelTab.removeAttribute(DomAttributeType.AriaSelected)
   }
-  if (newIndex !== -1) {
-    const $PanelTab = $PanelTabs.children[newIndex]
-    $PanelTab.ariaSelected = true
-    $PanelTabs.setAttribute(DomAttributeType.AriaActiveDescendant, $PanelTab.id)
+  if (newIndex === -1) {
+    return
   }
+  const $PanelTab = $PanelTabs.children[newIndex]
+  $PanelTab.ariaSelected = true
+  $PanelTabs.setAttribute(DomAttributeType.AriaActiveDescendant, $PanelTab.id)
 }
 
 export const setActionsDom = (state, actions, childUid) => {

@@ -44,8 +44,8 @@ export const appendOnly = async (uid: number) => {
 }
 
 /**
- * @deprecated use loadOnly and appendOnly instead
- */
+@deprecated use loadOnly and appendOnly instead
+*/
 export const load = async (uid: number) => {
   const $Iframe = WebViewState.get(uid)
   const promise = WaitForFrameToLoad.waitForFrameToLoad($Iframe)
@@ -56,9 +56,8 @@ export const load = async (uid: number) => {
 
 // TODO rename to sendMessage
 export const setPort = (uid: number, port: MessagePort, origin: string, portType?: any) => {
-  const $Iframe = WebViewState.get(uid)
   // TODO use jsonrpc invoke
-  const { contentWindow } = $Iframe
+  const { contentWindow } = WebViewState.get(uid)
   if (!contentWindow) {
     throw new Error(`content window not found`)
   }

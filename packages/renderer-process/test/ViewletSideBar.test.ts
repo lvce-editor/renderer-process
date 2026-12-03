@@ -1,14 +1,18 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import * as ViewletSidebar from '../src/parts/ViewletSideBar/ViewletSideBar.ts'
 
 test('create', () => {
   // TODO ideally sidebar and sidebar content HTML elements should be created and mounted
   // at the same time so that there is only one layout and recalc style
-  const state = ViewletSidebar.create()
-  expect(state.$Sidebar.innerHTML).toBe('<div class="SideBarTitleArea"><h2 class="SideBarTitleAreaTitle"></h2></div>')
+  const { $Sidebar } = ViewletSidebar.create()
+  expect($Sidebar.children).toHaveLength(1)
+  const titleArea = $Sidebar.firstElementChild
+  expect(titleArea).toMatchObject({ className: 'SideBarTitleArea', tagName: 'DIV' })
+  expect(titleArea?.children).toHaveLength(1)
+  expect(titleArea?.firstElementChild).toMatchObject({ className: 'SideBarTitleAreaTitle', tagName: 'H2', textContent: '' })
 })
 
 // TODO test loadContent

@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { afterEach, expect, test } from '@jest/globals'
 import * as Favicon from '../src/parts/Favicon/Favicon.ts'
 

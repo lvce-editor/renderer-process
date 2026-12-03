@@ -33,7 +33,7 @@ test('a pending launch from the previous generation is terminated without enteri
   const replacement = { terminate: jest.fn() }
   WorkerRegistry.terminateAll()
   WorkerRegistry.track(replacement)
-  expect(() => WorkerRegistry.track(stale, oldGeneration)).toThrow('canceled')
+  expect(() => WorkerRegistry.track(stale, { startedIn: oldGeneration })).toThrow('canceled')
   expect(stale.terminate).toHaveBeenCalledTimes(1)
   expect(replacement.terminate).not.toHaveBeenCalled()
   expect(WorkerRegistry.getCount()).toBe(1)
@@ -50,7 +50,7 @@ test('a worker disposed individually is no longer retained by the registry', () 
 test('terminates a worker by stable id and ignores a stale id', () => {
   const worker = { terminate: jest.fn() }
   const metadata = WorkerRegistry.createRuntimeName('Disposable Worker')
-  WorkerRegistry.track(worker, WorkerRegistry.getGeneration(), metadata)
+  WorkerRegistry.track(worker, { startedIn: WorkerRegistry.getGeneration(), trackedWorker: metadata })
   expect(WorkerRegistry.terminate(metadata.id)).toBe(true)
   expect(worker.terminate).toHaveBeenCalledTimes(1)
   expect(WorkerRegistry.terminate(metadata.id)).toBe(false)
@@ -59,7 +59,7 @@ test('terminates a worker by stable id and ignores a stale id', () => {
 test('keeps the worker hosting Workers view alive', () => {
   const worker = { terminate: jest.fn() }
   const metadata = WorkerRegistry.createRuntimeName('Workers View Worker')
-  WorkerRegistry.track(worker, WorkerRegistry.getGeneration(), metadata)
+  WorkerRegistry.track(worker, { startedIn: WorkerRegistry.getGeneration(), trackedWorker: metadata })
   expect(WorkerRegistry.terminate(metadata.id)).toBe(false)
   expect(worker.terminate).not.toHaveBeenCalled()
   expect(WorkerRegistry.getWorkers()).toContainEqual(metadata)
@@ -70,8 +70,8 @@ test('worker metadata includes a unique runtime name and is removed on disposal'
   const secondMetadata = WorkerRegistry.createRuntimeName('Renderer Worker')
   const first = { name: firstMetadata.runtimeName, terminate: jest.fn() }
   const second = { name: secondMetadata.runtimeName, terminate: jest.fn() }
-  WorkerRegistry.track(first, WorkerRegistry.getGeneration(), firstMetadata)
-  WorkerRegistry.track(second, WorkerRegistry.getGeneration(), secondMetadata)
+  WorkerRegistry.track(first, { startedIn: WorkerRegistry.getGeneration(), trackedWorker: firstMetadata })
+  WorkerRegistry.track(second, { startedIn: WorkerRegistry.getGeneration(), trackedWorker: secondMetadata })
   expect(WorkerRegistry.getWorkers()).toEqual([firstMetadata, secondMetadata])
   WorkerRegistry.remove(first)
   expect(WorkerRegistry.getWorkers()).toEqual([secondMetadata])
@@ -84,8 +84,8 @@ test('tracked workers retain their renderer and extension management parents', (
   const editor = WorkerRegistry.createRuntimeName('Editor Worker')
   const syntaxHighlighting = WorkerRegistry.createRuntimeName('Syntax Highlighting Worker', 'Editor Worker')
   const extension = WorkerRegistry.createRuntimeName('ESLint Worker', 'Extension Management Worker')
-  WorkerRegistry.track({ terminate: jest.fn() }, WorkerRegistry.getGeneration(), renderer)
-  WorkerRegistry.track({ terminate: jest.fn() }, WorkerRegistry.getGeneration(), extensionManagement)
+  WorkerRegistry.track({ terminate: jest.fn() }, { startedIn: WorkerRegistry.getGeneration(), trackedWorker: renderer })
+  WorkerRegistry.track({ terminate: jest.fn() }, { startedIn: WorkerRegistry.getGeneration(), trackedWorker: extensionManagement })
 
   expect(builtin.parentId).toBe(renderer.id)
   expect(syntaxHighlighting.parentId).toBe(editor.id)

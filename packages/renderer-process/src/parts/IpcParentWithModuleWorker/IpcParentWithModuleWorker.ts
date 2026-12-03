@@ -20,7 +20,7 @@ export const create = async ({ name, url }) => {
     name: trackedWorker.runtimeName,
     type: WorkerType.Module,
   })
-  WorkerRegistry.track(worker, undefined, trackedWorker)
+  WorkerRegistry.track(worker, { trackedWorker })
   try {
     // @ts-expect-error
     const { event, type } = await GetFirstWorkerEvent.getFirstWorkerEvent(worker)

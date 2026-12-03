@@ -23,8 +23,6 @@ interface RetainedDropFileItem {
   readonly type: string
 }
 
-type RetainedDropItem = RetainedDropFileItem | RetainedDropStringItem
-
 export interface DropDataStringItem {
   readonly index: number
   readonly kind: 'string'
@@ -76,7 +74,7 @@ const resolveFile = async (
   const fileSystemHandle = includeFileSystemHandle ? await item.fileSystemHandle : undefined
   const electronFilePath =
     includeElectronFilePaths && globalThis.electronGlobals && item.file ? await GetFilePathElectron.getFilePathElectron(item.file) : undefined
-  if ((!includeFile || !item.file) && !fileSystemHandle && electronFilePath === undefined) {
+  if (!fileSystemHandle && electronFilePath === undefined && (!includeFile || !item.file)) {
     return undefined
   }
   return {
@@ -91,6 +89,7 @@ const resolveFile = async (
 }
 
 export const get = async (dropId: number, options: DropDataOptions): Promise<readonly DropDataItem[]> => {
+  type RetainedDropItem = RetainedDropFileItem | RetainedDropStringItem
   validateOptions(options)
   const retainedItems: readonly RetainedDropItem[] = VirtualDom.getDropData(dropId)
   const formats = new Set(options.formats)

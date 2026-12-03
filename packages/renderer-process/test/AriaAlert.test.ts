@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { beforeEach, expect, test } from '@jest/globals'
 import * as AriaAlert from '../src/parts/AriaAlert/AriaAlert.ts'
 import * as AriaAlertState from '../src/parts/AriaAlertState/AriaAlertState.ts'

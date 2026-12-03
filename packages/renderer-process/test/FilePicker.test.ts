@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { beforeEach, expect, jest, test, beforeAll } from '@jest/globals'
 import * as FilePicker from '../src/parts/FilePicker/FilePicker.ts'
 

@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { beforeAll, expect, test } from '@jest/globals'
 import * as SetIframeSandBox from '../src/parts/SetIframeSandBox/SetIframeSandBox.ts'
 

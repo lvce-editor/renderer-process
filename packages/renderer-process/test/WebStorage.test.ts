@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import { commandMap } from '../src/parts/CommandMap/CommandMap.ts'
 import * as WebStorage from '../src/parts/WebStorage/WebStorage.ts'

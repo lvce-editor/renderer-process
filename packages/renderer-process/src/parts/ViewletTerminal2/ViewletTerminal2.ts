@@ -182,13 +182,13 @@ export const restore = (state, snapshot) => {
   if (state.disposed) return
   const { columns, data, rows } = snapshot
   if (
+    typeof data !== 'string' ||
     !Number.isSafeInteger(columns) ||
     !Number.isSafeInteger(rows) ||
     columns < 2 ||
     columns > 500 ||
     rows < 1 ||
-    rows > 200 ||
-    typeof data !== 'string'
+    rows > 200
   ) {
     throw new Error('Invalid terminal snapshot')
   }

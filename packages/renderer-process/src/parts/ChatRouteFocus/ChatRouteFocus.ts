@@ -13,10 +13,7 @@ export const dispose = (viewletId): void => {
 
 // The route's composer can arrive after the initial workbench frame.
 export const focus = (viewletId): void => {
-  if (state.handled || !/(?:^|\/)chat\/?$/.test(location.pathname)) {
-    return
-  }
-  if (!getViewletInstance(viewletId)?.state.$Viewlet.querySelector(selector)) {
+  if (state.handled || !/(?:^|\/)chat\/?$/.test(location.pathname) || !getViewletInstance(viewletId)?.state.$Viewlet.querySelector(selector)) {
     return
   }
   state.handled = true
@@ -60,11 +57,13 @@ export const focus = (viewletId): void => {
       childList: true,
       subtree: true,
     })
-    if (observed !== input) {
-      sizes.disconnect()
-      sizes.observe(input)
-      observed = input
+    if (observed === input) {
+      return
     }
+
+    sizes.disconnect()
+    sizes.observe(input)
+    observed = input
   }
   requestAnimationFrame(() => requestAnimationFrame(tryFocus))
 }

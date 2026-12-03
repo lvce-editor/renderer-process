@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import * as ViewletIframe from '../src/parts/ViewletIframe/ViewletIframe.ts'
 

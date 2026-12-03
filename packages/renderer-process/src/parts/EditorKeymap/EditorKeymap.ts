@@ -38,10 +38,12 @@ const getRegistration = (target: EventTarget | null): Registration | undefined =
 
 const suppressInput = (event: Event): void => {
   const registration = getRegistration(event.target)
-  if (registration?.keymap.modes[registration.mode]?.captureText) {
-    event.preventDefault()
-    event.stopImmediatePropagation()
+  if (!registration?.keymap.modes[registration.mode]?.captureText) {
+    return
   }
+
+  event.preventDefault()
+  event.stopImmediatePropagation()
 }
 
 const validate = (keymap: Keymap): void => {

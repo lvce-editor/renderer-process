@@ -1,7 +1,7 @@
 const state = {
   /**
-   * @type {HTMLElement|undefined}
-   */
+  @type {HTMLElement|undefined}
+  */
   $PreviousFocusElement: undefined,
   currentFocus: '',
 }

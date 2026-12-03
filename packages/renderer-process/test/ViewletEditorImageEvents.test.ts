@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { beforeAll, beforeEach, expect, jest, test } from '@jest/globals'
 import * as ComponentUid from '../src/parts/ComponentUid/ComponentUid.ts'
 import * as DomEventOptions from '../src/parts/DomEventOptions/DomEventOptions.ts'
@@ -82,8 +82,7 @@ test.skip('event - pointerdown - error - no active pointer with the given id is 
     .mockImplementation(() => {
       throw new Error(`DOMException: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found.`)
     })
-  const state = ViewletEditorImage.create()
-  const { $Viewlet } = state
+  const { $Viewlet } = ViewletEditorImage.create()
   ComponentUid.set($Viewlet, 1)
   const event = new PointerEvent('pointerdown', {
     bubbles: true,

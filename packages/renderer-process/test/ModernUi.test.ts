@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { beforeEach, expect, test } from '@jest/globals'
 import * as ModernUi from '../src/parts/ModernUi/ModernUi.ts'
 

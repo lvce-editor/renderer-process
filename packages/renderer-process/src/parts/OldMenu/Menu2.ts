@@ -82,12 +82,12 @@ const handleMouseEnter = (event) => {
 }
 
 /**
- *
- * @param {number} x
- * @param {number} y
- * @param {number} level
- * @param {any[]} items
- */
+
+@param {number} x
+@param {number} y
+@param {number} level
+@param {any[]} items
+*/
 export const show = (x, y, level, items) => {
   // TODO set aria label on menu (e.g. File, Edit, Selection)
   const $Menu = document.createElement('ul')

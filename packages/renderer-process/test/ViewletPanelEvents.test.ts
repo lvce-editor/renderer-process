@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { beforeEach, expect, jest, test } from '@jest/globals'
 import * as AriaRoles from '../src/parts/AriaRoles/AriaRoles.ts'
 import * as DomAttributeType from '../src/parts/DomAttributeType/DomAttributeType.ts'

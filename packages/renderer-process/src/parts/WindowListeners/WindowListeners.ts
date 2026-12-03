@@ -1,7 +1,10 @@
 import * as HandleContentSecurityPolicyViolation from '../HandleContentSecurityPolicyViolation/HandleContentSecurityPolicyViolation.ts'
 import * as UnhandledErrorHandling from '../UnhandledErrorHandling/UnhandledErrorHandling.ts'
 
-const handleWindowMessage = (event) => {
+const handleWindowMessage = (event: MessageEvent): void => {
+  if (event.origin !== location.origin) {
+    return
+  }
   // eslint-disable-next-line no-console
   console.log({ event })
 }

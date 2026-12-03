@@ -34,15 +34,14 @@ const isEditableTarget = (target: EventTarget | null): boolean => {
 }
 
 export const handleKeyDown = (event) => {
-  if (EditorKeymap.handleKeyDown(event)) return
-  if (isNativeButtonActivation(event) || isTerminalTextInput(event)) {
+  if (EditorKeymap.handleKeyDown(event) || isNativeButtonActivation(event) || isTerminalTextInput(event)) {
     return
   }
   const { altKey, ctrlKey, key, metaKey, shiftKey } = event
   if (
-    (ctrlKey || metaKey) &&
     !altKey &&
     !shiftKey &&
+    (ctrlKey || metaKey) &&
     key.toLowerCase() === 'a' &&
     event.target instanceof HTMLInputElement &&
     event.target.name === 'simple-browser-address'

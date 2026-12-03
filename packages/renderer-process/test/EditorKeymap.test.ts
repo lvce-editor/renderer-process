@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 
 const send = jest.fn()
@@ -21,7 +21,11 @@ const keymap = {
   },
 }
 
-const press = (key: string, selector = '#preview', options: KeyboardEventInit = {}): KeyboardEvent => {
+interface PressOptions extends KeyboardEventInit {
+  readonly selector?: string
+}
+
+const press = (key: string, { selector = '#preview', ...options }: PressOptions = {}): KeyboardEvent => {
   const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key, ...options })
   document.querySelector(selector)!.dispatchEvent(event)
   return event
@@ -63,12 +67,12 @@ test('mode changes take effect synchronously for rapid typing and repeated trans
 })
 
 test('other applications, other inputs and modified shortcuts keep their behavior', () => {
-  expect(press('h', '#source').defaultPrevented).toBe(false)
-  expect(press('h', '#search').defaultPrevented).toBe(false)
-  expect(press('h', '#other-textarea').defaultPrevented).toBe(false)
-  expect(press('h', '#preview', { ctrlKey: true }).defaultPrevented).toBe(false)
-  expect(press('h', '#preview', { metaKey: true }).defaultPrevented).toBe(false)
-  expect(press('h', '#preview', { altKey: true }).defaultPrevented).toBe(false)
+  expect(press('h', { selector: '#source' }).defaultPrevented).toBe(false)
+  expect(press('h', { selector: '#search' }).defaultPrevented).toBe(false)
+  expect(press('h', { selector: '#other-textarea' }).defaultPrevented).toBe(false)
+  expect(press('h', { ctrlKey: true }).defaultPrevented).toBe(false)
+  expect(press('h', { metaKey: true }).defaultPrevented).toBe(false)
+  expect(press('h', { altKey: true }).defaultPrevented).toBe(false)
   expect(send).not.toHaveBeenCalled()
 })
 
@@ -106,7 +110,7 @@ test('invalid mode targets and duplicate registrations fail before installing li
       modes: { normal: { bindings: { i: { mode: 'missing' } } } },
     }),
   ).toThrow('Unknown editor keymap mode')
-  expect(press('h', '#source').defaultPrevented).toBe(false)
+  expect(press('h', { selector: '#source' }).defaultPrevented).toBe(false)
 })
 
 test('cursor override is local and disposal restores the previous preference', () => {

@@ -36,7 +36,12 @@ export const createRuntimeName = (name: string, parentName?: string): TrackedWor
   return metadata
 }
 
-export const track = (worker: WorkerHandle, startedIn = state.generation, trackedWorker?: TrackedWorker): void => {
+interface TrackOptions {
+  readonly startedIn?: number
+  readonly trackedWorker?: TrackedWorker
+}
+
+export const track = (worker: WorkerHandle, { startedIn = state.generation, trackedWorker }: TrackOptions = {}): void => {
   if (startedIn !== state.generation) {
     worker.terminate()
     throw new Error('Worker launch canceled by application restart')
@@ -89,5 +94,5 @@ export const getCount = (): number => workers.size
 
 export const trackRpc = (rpc: unknown, generation: number, trackedWorker?: TrackedWorker): void => {
   const worker = (rpc as { ipc?: { _rawIpc?: WorkerHandle } }).ipc?._rawIpc
-  if (worker) track(worker, generation, trackedWorker)
+  if (worker) track(worker, { startedIn: generation, trackedWorker })
 }

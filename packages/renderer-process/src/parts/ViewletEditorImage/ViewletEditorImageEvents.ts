@@ -6,8 +6,8 @@ import * as MouseEventType from '../MouseEventType/MouseEventType.ts'
 import * as ViewletEditorImageFunctions from './ViewletEditorImageFunctions.ts'
 
 /**
- * @param {PointerEvent} event
- */
+@param {PointerEvent} event
+*/
 export const handlePointerMove = (event) => {
   const { clientX, clientY, pointerId } = event
   const uid = ComponentUid.fromEvent(event)
@@ -15,8 +15,8 @@ export const handlePointerMove = (event) => {
 }
 
 /**
- * @param {PointerEvent} event
- */
+@param {PointerEvent} event
+*/
 export const handlePointerUp = (event) => {
   const { button, clientX, clientY, pointerId } = event
   if (button !== MouseEventType.LeftClick) {
@@ -33,8 +33,8 @@ export const handlePointerCaptureLost = (event) => {
 }
 
 /**
- * @param {PointerEvent} event
- */
+@param {PointerEvent} event
+*/
 export const handlePointerDown = (event) => {
   const { button, clientX, clientY, pointerId, target } = event
   if (button !== MouseEventType.LeftClick) {
@@ -49,8 +49,8 @@ export const handlePointerDown = (event) => {
 }
 
 /**
- * @param {WheelEvent} event
- */
+@param {WheelEvent} event
+*/
 export const handleWheel = (event) => {
   const { clientX, clientY, deltaX, deltaY } = event
   const uid = ComponentUid.fromEvent(event)
@@ -58,9 +58,8 @@ export const handleWheel = (event) => {
 }
 
 /**
- *
- * @param {MouseEvent} event
- */
+@param {MouseEvent} event
+*/
 export const handleContextMenu = (event) => {
   Event.preventDefault(event)
   const { button, clientX, clientY } = event

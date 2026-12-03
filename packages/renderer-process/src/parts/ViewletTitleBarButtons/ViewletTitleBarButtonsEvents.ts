@@ -1,7 +1,6 @@
 /**
- *
- * @param {MouseEvent} event
- */
+@param {MouseEvent} event
+*/
 export const handleTitleBarButtonsClick = (event) => {
   const { target } = event
   return ['handleClick', target.className]

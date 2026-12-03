@@ -103,10 +103,12 @@ export const setFocusedIndex = (state, unFocusIndex, focusIndex, oldIsMenuOpen, 
   Assert.number(unFocusIndex)
   Assert.number(focusIndex)
   const { $Viewlet } = state
-  if (focusIndex !== -1) {
-    $Viewlet.focus()
-    $Viewlet.setAttribute(DomAttributeType.AriaActiveDescendant, activeId)
+  if (focusIndex === -1) {
+    return
   }
+
+  $Viewlet.focus()
+  $Viewlet.setAttribute(DomAttributeType.AriaActiveDescendant, activeId)
 }
 
 // TODO the focus variable is confusing: false means keep focus in menubar, true means focus the menu
@@ -233,7 +235,7 @@ const updateMenu = ($$Menus, change) => {
   SetBounds.setBounds($Menu, getMenuX(x), y, width, height)
   VirtualDom.renderInto($Menu, dom)
   const isOpeningSubMenu = $$Menus.length < newLength
-  if (level === newLength - 1 || isOpeningSubMenu) {
+  if (isOpeningSubMenu || level === newLength - 1) {
     if (focusedIndex === -1) {
       $Menu.focus()
     } else {
