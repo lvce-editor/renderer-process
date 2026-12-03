@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, jest, test } from '@jest/globals'
 import * as Download from '../src/parts/Download/Download.ts'
 

@@ -2,8 +2,8 @@ import * as PlatformType from '../PlatformType/PlatformType.ts'
 import * as GetConfiguredWorkerUrl from '../GetConfiguredWorkerUrl/GetConfiguredWorkerUrl.ts'
 
 /**
- * @returns {number}
- */
+@returns {number}
+*/
 export const getPlatform = () => {
   const configuredPlatform = GetConfiguredWorkerUrl.getConfiguredWorkerUrl('platform')
   if (configuredPlatform === 'electron') {

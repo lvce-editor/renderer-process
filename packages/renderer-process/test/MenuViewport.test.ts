@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import { setViewletInstance } from '@lvce-editor/virtual-dom'
 import { getMenuViewport } from '../src/parts/MenuViewport/MenuViewport.ts'

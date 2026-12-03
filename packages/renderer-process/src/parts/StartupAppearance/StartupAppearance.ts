@@ -8,7 +8,7 @@ export const initialize = (): void => {
     } catch {
       savedLayout = null
     }
-    if (savedLayout?.aiNativeLayout !== true && !isChatRoute) return
+    if (!isChatRoute && savedLayout?.aiNativeLayout !== true) return
 
     let settings
     try {

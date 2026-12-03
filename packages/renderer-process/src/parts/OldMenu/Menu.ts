@@ -92,9 +92,8 @@ const handleMouseDown = (event) => {
 // }
 
 /**
- *
- * @param {MouseEvent} event
- */
+@param {MouseEvent} event
+*/
 const handleMouseEnter = (event) => {
   const { clientX, clientY, target, timeStamp } = event
   const $Menu = target.closest('.Menu')
@@ -164,15 +163,16 @@ export const focusIndex = (level, oldFocusedIndex, newFocusedIndex) => {
     // @ts-expect-error
     $Menu.children[oldFocusedIndex].classList.remove('MenuItemFocused')
   }
-  if (newFocusedIndex !== -1) {
-    // @ts-expect-error
-    const $New = $Menu.children[newFocusedIndex]
-    if ($New.classList.contains('MenuItemSeparator')) {
-      return
-    }
-    $New.classList.add('MenuItemFocused')
-    $New.focus()
+  if (newFocusedIndex === -1) {
+    return
   }
+  // @ts-expect-error
+  const $New = $Menu.children[newFocusedIndex]
+  if ($New.classList.contains('MenuItemSeparator')) {
+    return
+  }
+  $New.classList.add('MenuItemFocused')
+  $New.focus()
 }
 
 // TODO replace function that recycles menu DOM nodes
@@ -181,10 +181,12 @@ const handleBackDropMouseDown = (event) => {
   Event.preventDefault(event)
   Event.stopPropagation(event)
   RendererWorker.send(/* Menu.hide */ 'Menu.hide')
-  if (state.$BackDrop) {
-    Widget.remove(state.$BackDrop)
-    state.$BackDrop = undefined
+  if (!state.$BackDrop) {
+    return
   }
+
+  Widget.remove(state.$BackDrop)
+  state.$BackDrop = undefined
 }
 
 const handleContextMenu = (event) => {
@@ -218,19 +220,23 @@ export const showMenu = async (x, y, width, height, items, level, parentIndex = 
   state.$$Menus.push($Menu)
   Widget.append($Menu)
 
-  if (level === 0) {
-    Focus.focus($Menu)
-    await RendererWorker.invoke('Focus.setFocus', WhenExpression.FocusMenu)
+  if (level !== 0) {
+    return
   }
+
+  Focus.focus($Menu)
+  await RendererWorker.invoke('Focus.setFocus', WhenExpression.FocusMenu)
 }
 
 export const closeSubmenu = () => {
   const $Submenu = state.$$Menus.pop()
   Widget.remove($Submenu)
-  if (state.$$Menus.length === 0 && state.$BackDrop) {
-    Widget.remove(state.$BackDrop)
-    state.$BackDrop = undefined
+  if (!(state.$$Menus.length === 0 && state.$BackDrop)) {
+    return
   }
+
+  Widget.remove(state.$BackDrop)
+  state.$BackDrop = undefined
 }
 
 export const hideSubmenu = (level) => {
@@ -239,10 +245,12 @@ export const hideSubmenu = (level) => {
     Widget.remove($ChildMenu)
   }
   state.$$Menus = state.$$Menus.slice(0, level)
-  if (state.$$Menus.length === 0 && state.$BackDrop) {
-    Widget.remove(state.$BackDrop)
-    state.$BackDrop = undefined
+  if (!(state.$$Menus.length === 0 && state.$BackDrop)) {
+    return
   }
+
+  Widget.remove(state.$BackDrop)
+  state.$BackDrop = undefined
 }
 
 // export const showSubMenu = (level, items, parentIndex) => {

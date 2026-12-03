@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { beforeAll, beforeEach, expect, jest, test } from '@jest/globals'
 
 beforeAll(() => {

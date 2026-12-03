@@ -50,9 +50,11 @@ export const remove = ($Element) => {
   state.widgetSet.delete($Element)
   $Element.remove()
   // TODO state.$Widgets should always be defined at this point
-  if (state.widgetSet.size === 0 && state.$Widgets) {
-    // @ts-expect-error
-    state.$Widgets.remove()
-    state.$Widgets = undefined
+  if (!(state.widgetSet.size === 0 && state.$Widgets)) {
+    return
   }
+
+  // @ts-expect-error
+  state.$Widgets.remove()
+  state.$Widgets = undefined
 }

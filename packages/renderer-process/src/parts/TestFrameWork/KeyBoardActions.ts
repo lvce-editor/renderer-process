@@ -66,7 +66,7 @@ export const press = (options) => {
     return
   }
   const input = getXtermInput(options)
-  if (isXtermTextArea(element) && input) {
+  if (input && isXtermTextArea(element)) {
     element.value = input
     element.dispatchEvent(
       new InputEvent('input', {

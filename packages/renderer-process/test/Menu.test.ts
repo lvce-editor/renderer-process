@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 // @ts-nocheck
 
 import { beforeEach, expect, jest, test } from '@jest/globals'

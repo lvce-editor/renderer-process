@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { beforeEach, expect, jest, test } from '@jest/globals'
 import * as KeyCode from '../src/parts/KeyCode/KeyCode.ts'
 import * as KeyModifier from '../src/parts/KeyModifier/KeyModifier.ts'

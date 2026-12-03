@@ -19,10 +19,7 @@ export const dispose = (state) => {
 }
 
 export const focus = (state, key, source) => {
-  if (!key) {
-    return
-  }
-  if (source !== FocusSource.Script) {
+  if (!key || source !== FocusSource.Script) {
     return
   }
   const { $Viewlet } = state

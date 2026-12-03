@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { afterEach, expect, jest, test } from '@jest/globals'
 import * as Tauri from '../src/parts/Tauri/Tauri.ts'
 

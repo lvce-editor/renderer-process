@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import * as QuerySelector from '../src/parts/TestFrameWork/QuerySelector.ts'
 

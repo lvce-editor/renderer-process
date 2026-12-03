@@ -79,10 +79,7 @@ const mergeCustom = (custom, relevantStack) => {
     return relevantStack
   }
   const firstLine = custom[0]
-  if (RE_PATH_1.test(firstLine)) {
-    return [`    at ${firstLine}`, ...relevantStack]
-  }
-  if (RE_PATH_2.test(firstLine)) {
+  if (RE_PATH_1.test(firstLine) || RE_PATH_2.test(firstLine)) {
     return [`    at ${firstLine}`, ...relevantStack]
   }
   if (isFirefoxStackLine(firstLine)) {

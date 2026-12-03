@@ -32,11 +32,11 @@ export const setXAndY = ($Element, x, y) => {
 }
 
 /**
- *
- * @param {HTMLElement} $Element
- * @param {number} x
- * @param {number} y
- */
+
+@param {HTMLElement} $Element
+@param {number} x
+@param {number} y
+*/
 export const setXAndYTransform = ($Element, x, y) => {
   $Element.style.translate = `${x}px ${y}px`
 }

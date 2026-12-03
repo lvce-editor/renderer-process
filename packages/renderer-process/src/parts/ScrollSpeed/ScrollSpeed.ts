@@ -32,7 +32,7 @@ export const set = (uid: number, speed: unknown): void => {
 export const apply = (uid: number, args: readonly any[]): readonly any[] => {
   const view = views.get(uid)
   const indices = view?.commands.get(args[0])
-  if (!view || view.speed === 1 || !indices) return args
+  if (!view || !indices || view.speed === 1) return args
   const scaled = [...args]
   for (const index of indices) scaled[index] *= view.speed
   return scaled

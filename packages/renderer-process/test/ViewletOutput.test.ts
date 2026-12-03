@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { beforeAll, expect, test } from '@jest/globals'
 import * as RendererWorker from '../src/parts/RendererWorker/RendererWorker.ts'
 import * as Viewlet from '../src/parts/Viewlet/Viewlet.ts'
@@ -21,8 +21,7 @@ test('create', () => {
 })
 
 test('accessibility - should have role log', () => {
-  const state = ViewletOutput.create()
-  const { $Content } = state
+  const { $Content } = ViewletOutput.create()
   expect($Content.role).toBe('log')
 })
 

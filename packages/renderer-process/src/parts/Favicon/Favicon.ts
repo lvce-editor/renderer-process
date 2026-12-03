@@ -10,7 +10,7 @@ export const set = (href: string): void => {
   }
   const url = new URL(href)
   const isImageData = /^data:image\/(?:png;base64,|svg\+xml,)/u.test(href)
-  if (url.protocol !== 'https:' && !isImageData) {
+  if (!isImageData && url.protocol !== 'https:') {
     throw new Error('Favicon URL must use HTTPS or PNG/SVG image data')
   }
   if (!state.icon) {

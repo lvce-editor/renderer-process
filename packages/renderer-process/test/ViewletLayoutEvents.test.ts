@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { jest } from '@jest/globals'
 import { beforeEach, test, expect, beforeAll } from '@jest/globals'
 import * as MouseEventType from '../src/parts/MouseEventType/MouseEventType.ts'

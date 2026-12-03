@@ -1,7 +1,7 @@
 const state = {
   /**
-   * @type {any[]}
-   */
+  @type {any[]}
+  */
   errors: [],
 }
 

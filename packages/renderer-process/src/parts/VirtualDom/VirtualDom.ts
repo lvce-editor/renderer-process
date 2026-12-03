@@ -18,11 +18,16 @@ export const configure = (options) => {
   state.renderer = cache?.dom > 0 || cache?.text > 0 ? VirtualDom.createRenderer(options) : undefined
 }
 
-export const render = (nodes: readonly any[], eventMap: any = {}, newEventMap: any = {}): HTMLElement => {
+interface RenderOptions {
+  readonly eventMap?: Parameters<Renderer['render']>[1]
+  readonly newEventMap?: Parameters<Renderer['render']>[2]
+}
+
+export const render = (nodes: readonly any[], { eventMap = {}, newEventMap = {} }: RenderOptions = {}): HTMLElement => {
   return state.renderer?.render(nodes, eventMap, newEventMap) || VirtualDom.render(nodes, eventMap, newEventMap)
 }
 
-export const renderInto = (parent: HTMLElement, nodes: readonly any[], eventMap: any = {}, newEventMap: any = {}): void => {
+export const renderInto = (parent: HTMLElement, nodes: readonly any[], { eventMap = {}, newEventMap = {} }: RenderOptions = {}): void => {
   if (state.renderer) {
     state.renderer.renderInto(parent, nodes, eventMap, newEventMap)
     return

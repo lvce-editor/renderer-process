@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { afterEach, expect, test } from '@jest/globals'
 import { setViewletInstance } from '@lvce-editor/virtual-dom'
 import * as Widget from '../src/parts/Widget/Widget.ts'

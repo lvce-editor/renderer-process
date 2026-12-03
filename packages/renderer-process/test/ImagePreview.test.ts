@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import * as ImagePreview from '../src/parts/ImagePreview/ImagePreview.ts'
 
