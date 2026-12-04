@@ -34,21 +34,22 @@ test('handleError - null', async () => {
   const lineno = 1
   const colno = 1
   const mockError = null
-  const promise = new Promise((resolve) => {
-    setTimeout(resolve, 0)
-  })
+  const logged = Promise.withResolvers<void>()
+  jest.mocked(Logger.error).mockImplementation(() => logged.resolve())
   UnhandledErrorHandling.handleUnhandledError(message, filename, lineno, colno, mockError)
-  await promise
+  await logged.promise
   expect(Logger.error).toHaveBeenCalledTimes(1)
   expect(Logger.error).toHaveBeenCalledWith(`[renderer-process] Unhandled Error: null`)
 })
 
 test('handleError - error without stack', async () => {
+  const logged = Promise.withResolvers<void>()
+  jest.mocked(Logger.error).mockImplementation(() => logged.resolve())
   const error = new TypeError('pointerUp is not a function')
   error.stack = `TypeError: pointerUp is not a function\n    at handlePointerUp (/test/file.ts:1:1)`
 
   UnhandledErrorHandling.handleUnhandledError('', '', 1, 1, error)
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await logged.promise
 
   expect(Logger.error).toHaveBeenCalledTimes(1)
   expect(Logger.error).toHaveBeenCalledWith(`[renderer-process] Unhandled Error: TypeError: pointerUp is not a function`)
