@@ -62,7 +62,7 @@ test('removes startup classes when the AI-native workbench is ready', async () =
   const workbench = document.createElement('div')
   workbench.className = 'Workbench AiNativeLayout'
   document.body.append(workbench)
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await Promise.resolve()
 
   expect(document.documentElement.classList.contains('AiNativeLayoutStartup')).toBe(false)
 })
