@@ -37,6 +37,7 @@ import * as Prompt from '../Prompt/Prompt.ts'
 import * as ScreenCapture from '../ScreenCapture/ScreenCapture.ts'
 import * as TestFramework from '../TestFrameWork/TestFrameWork.ts'
 import * as Transferrable from '../Transferrable/Transferrable.ts'
+import * as TypeAhead from '../TypeAhead/TypeAhead.ts'
 import * as Viewlet from '../Viewlet/Viewlet.ts'
 import * as WebStorage from '../WebStorage/WebStorage.ts'
 import * as Window from '../Window/Window.ts'
@@ -151,6 +152,8 @@ export const commandMap = {
   'TestFrameWork.toMatchScreenShot': TestFramework.toMatchScreenShot,
   'TestFrameWork.transfer': Transferrable.transfer,
   'TestFrameWork.transferToWebView': Transferrable.transferToWebView,
+  'TypeAhead.begin': TypeAhead.begin,
+  'TypeAhead.end': TypeAhead.end,
   'Viewlet.addKeyBindings': Viewlet.addKeyBindings,
   'Viewlet.appendViewlet': Viewlet.appendViewlet,
   'Viewlet.dispose': Viewlet.dispose,
