@@ -1,6 +1,10 @@
+import { KeyCode, KeyModifier } from '@lvce-editor/constants'
 import * as Assert from '../Assert/Assert.ts'
 import * as ClipBoard from '../ClipBoard/ClipBoard.ts'
 import * as ForwardCommand from '../ForwardCommand/ForwardCommand.ts'
+import * as GetKeyBindingIdentifier from '../GetKeyBindingIdentifier/GetKeyBindingIdentifier.ts'
+import * as IsMatchingKeyBinding from '../IsMatchingKeyBinding/IsMatchingKeyBinding.ts'
+import * as KeyBindingsState from '../KeyBindingsState/KeyBindingsState.ts'
 
 const defaultColumns = 80
 const defaultRows = 24
@@ -41,6 +45,15 @@ const getTerminalTheme = () => {
   return theme
 }
 
+// Workbench shortcuts that skip the shell while they are bound, so that they
+// reach the global keybinding handler instead of being consumed by xterm.
+const workbenchShortcuts = new Set([KeyModifier.CtrlCmd | KeyCode.KeyP, KeyModifier.CtrlCmd | KeyModifier.Shift | KeyCode.KeyP])
+
+const isWorkbenchShortcut = (event: KeyboardEvent): boolean => {
+  const identifier = GetKeyBindingIdentifier.getKeyBindingIdentifier(event)
+  return workbenchShortcuts.has(identifier) && IsMatchingKeyBinding.isMatchingKeyBinding(KeyBindingsState.getIdentifiers(), identifier)
+}
+
 const createTerminal = async (uid, cursorBlink: boolean = false) => {
   const [{ FitAddon }, { WebLinksAddon }, { Terminal }] = await Promise.all([
     import('@xterm/addon-fit'),
@@ -58,6 +71,9 @@ const createTerminal = async (uid, cursorBlink: boolean = false) => {
   })
   terminal.attachCustomKeyEventHandler((event) => {
     const { altKey, ctrlKey, key, metaKey, shiftKey, type } = event
+    if (type === 'keydown' && isWorkbenchShortcut(event)) {
+      return false
+    }
     if (type !== 'keydown' || !ctrlKey || !shiftKey || altKey || metaKey || key.toLowerCase() !== 'c') {
       return true
     }

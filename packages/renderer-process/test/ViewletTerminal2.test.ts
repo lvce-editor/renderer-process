@@ -140,6 +140,8 @@ jest.unstable_mockModule('../src/parts/ForwardCommand/ForwardCommand.ts', () => 
 })
 
 const ViewletTerminal2 = await import('../src/parts/ViewletTerminal2/ViewletTerminal2.ts')
+const KeyBindingsState = await import('../src/parts/KeyBindingsState/KeyBindingsState.ts')
+const { KeyCode, KeyModifier } = await import('@lvce-editor/constants')
 
 test('create', () => {
   const state = ViewletTerminal2.create()
@@ -399,4 +401,29 @@ test('restore before mount preserves its order relative to live output', async (
   expect(terminalInstances.at(-1)!.written).toEqual(['snapshot', 'live'])
   expect(state.pendingData).toEqual([])
   ViewletTerminal2.dispose(state)
+})
+
+test('bound Ctrl+P skips the shell so the workbench keybinding handler receives it', async () => {
+  const state = ViewletTerminal2.create()
+  await ViewletTerminal2.setTerminal(state, 93)
+  const handler = terminalInstances.at(-1)!.attachCustomKeyEventHandler.mock.calls[0][0] as (event: KeyboardEvent) => boolean
+  const ctrlP = new KeyboardEvent('keydown', { code: 'KeyP', ctrlKey: true, key: 'p' })
+  const ctrlShiftP = new KeyboardEvent('keydown', { code: 'KeyP', ctrlKey: true, key: 'P', shiftKey: true })
+  const ctrlR = new KeyboardEvent('keydown', { code: 'KeyR', ctrlKey: true, key: 'r' })
+  KeyBindingsState.setIdentifiers(
+    new Uint32Array([KeyModifier.CtrlCmd | KeyCode.KeyP, KeyModifier.CtrlCmd | KeyModifier.Shift | KeyCode.KeyP, KeyModifier.CtrlCmd | KeyCode.KeyR]),
+  )
+  try {
+    expect(handler(ctrlP)).toBe(false)
+    expect(handler(ctrlShiftP)).toBe(false)
+    expect(handler(ctrlR)).toBe(true)
+    expect(handler(new KeyboardEvent('keyup', { code: 'KeyP', ctrlKey: true, key: 'p' }))).toBe(true)
+    expect(ctrlP.defaultPrevented).toBe(false)
+
+    KeyBindingsState.setIdentifiers(new Uint32Array())
+    expect(handler(ctrlP)).toBe(true)
+  } finally {
+    KeyBindingsState.setIdentifiers(new Uint32Array())
+    ViewletTerminal2.dispose(state)
+  }
 })
