@@ -14,7 +14,15 @@ before(async () => {
     bundle: true,
     format: 'iife',
     globalName: 'ViewletTerminal',
-    entryPoints: [fileURLToPath(new URL('../../renderer-process/src/parts/ViewletTerminal2/ViewletTerminal2.ts', import.meta.url))],
+    stdin: {
+      contents: `
+        export * from './ViewletTerminal2/ViewletTerminal2.ts'
+        export * as KeyBindingsState from './KeyBindingsState/KeyBindingsState.ts'
+        export { KeyCode, KeyModifier } from '@lvce-editor/constants'
+      `,
+      loader: 'ts',
+      resolveDir: fileURLToPath(new URL('../../renderer-process/src/parts/', import.meta.url)),
+    },
     plugins: [
       {
         name: 'capture-terminal-commands',
@@ -118,6 +126,54 @@ test('Ctrl+Shift+C copies the terminal selection without sending a shell interru
     await page.evaluate('state.terminal.clearSelection()')
     await page.keyboard.press('Control+c')
     assert.deepEqual(await page.evaluate('inputs'), [[42, '\u0003']])
+    await page.evaluate('ViewletTerminal.dispose(state)')
+  } finally {
+    await page.close()
+  }
+})
+
+test('Ctrl+P reaches the workbench keybinding handler instead of the shell while it is bound', async () => {
+  const page = await browser.newPage()
+  try {
+    await page.setContent('<div></div>')
+    await page.addStyleTag({ content: `${css} .XtermTerminal { width: 800px; height: 340px; }` })
+    await page.addScriptTag({ content: bundle })
+    await page.evaluate(`(async () => {
+      globalThis.inputs = []
+      globalThis.workbenchKeys = []
+      window.addEventListener('keydown', (event) => {
+        if (event.key.toLowerCase() === 'p') {
+          workbenchKeys.push([event.ctrlKey, event.shiftKey, event.key.toLowerCase()])
+          event.preventDefault()
+        }
+      })
+      const { KeyCode, KeyModifier } = ViewletTerminal
+      ViewletTerminal.KeyBindingsState.setIdentifiers(new Uint32Array([
+        KeyModifier.CtrlCmd | KeyCode.KeyP,
+        KeyModifier.CtrlCmd | KeyModifier.Shift | KeyCode.KeyP,
+      ]))
+      globalThis.state = ViewletTerminal.create()
+      document.body.append(state.$Viewlet)
+      await ViewletTerminal.setTerminal(state, 42)
+      ViewletTerminal.focus(state)
+    })()`)
+    assert.equal(await page.evaluate("document.activeElement?.classList.contains('xterm-helper-textarea')"), true)
+
+    await page.keyboard.press('Control+p')
+    await page.keyboard.press('Control+Shift+p')
+    assert.deepEqual(await page.evaluate('workbenchKeys'), [
+      [true, false, 'p'],
+      [true, true, 'p'],
+    ])
+    assert.deepEqual(await page.evaluate('inputs'), [])
+
+    await page.evaluate(`(() => {
+      workbenchKeys.length = 0
+      ViewletTerminal.KeyBindingsState.setIdentifiers(new Uint32Array())
+    })()`)
+    await page.keyboard.press('Control+p')
+    assert.deepEqual(await page.evaluate('inputs'), [[42, '\u0010']])
+    assert.deepEqual(await page.evaluate('workbenchKeys'), [])
     await page.evaluate('ViewletTerminal.dispose(state)')
   } finally {
     await page.close()
