@@ -17,10 +17,6 @@ const getTitleBarHeight = (): number => {
   return getTitleBarRect()?.height ?? 0
 }
 
-export const getTitleBarLeftInset = (): number => {
-  return getTitleBarRect()?.x ?? 0
-}
-
 export const getBounds = () => {
   return {
     isStandalone: globalThis.matchMedia?.('(display-mode: standalone)').matches ?? false,
