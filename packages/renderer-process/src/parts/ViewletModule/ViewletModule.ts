@@ -42,7 +42,6 @@ import * as ViewletTerminals from '../ViewletTerminals/ViewletTerminals.ts'
 import * as ViewletTitleBar from '../ViewletTitleBar/ViewletTitleBar.ts'
 import * as ViewletTitleBarButtons from '../ViewletTitleBarButtons/ViewletTitleBarButtons.ts'
 import * as ViewletTitleBarIcon from '../ViewletTitleBarIcon/ViewletTitleBarIcon.ts'
-import * as ViewletTitleBarMenuBar from '../ViewletTitleBarMenuBar/ViewletTitleBarMenuBar.ts'
 import * as ViewletTitleBarTitle from '../ViewletTitleBarTitle/ViewletTitleBarTitle.ts'
 import * as ViewletVideo from '../ViewletVideo/ViewletVideo.ts'
 import * as ViewletWebView from '../ViewletWebView/ViewletWebView.ts'
@@ -92,7 +91,6 @@ const moduleLoaders = {
   [ViewletModuleId.TitleBar]: () => ViewletTitleBar,
   [ViewletModuleId.TitleBarButtons]: () => ViewletTitleBarButtons,
   [ViewletModuleId.TitleBarIcon]: () => ViewletTitleBarIcon,
-  [ViewletModuleId.TitleBarMenuBar]: () => ViewletTitleBarMenuBar,
   [ViewletModuleId.TitleBarTitle]: () => ViewletTitleBarTitle,
   [ViewletModuleId.Video]: () => ViewletVideo,
   [ViewletModuleId.WebView]: () => ViewletWebView,
