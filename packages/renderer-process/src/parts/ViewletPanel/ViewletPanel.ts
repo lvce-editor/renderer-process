@@ -7,6 +7,7 @@ import * as IconButton from '../IconButton/IconButton.ts'
 import * as RememberFocus from '../RememberFocus/RememberFocus.ts'
 import * as VirtualDom from '../VirtualDom/VirtualDom.ts'
 import * as ViewletPanelEvents from './ViewletPanelEvents.ts'
+import * as ViewletInstances from '../ViewletInstances/ViewletInstances.ts'
 
 /**
 @enum {string}
@@ -119,7 +120,7 @@ export const setSelectedIndex = (state, oldIndex, newIndex) => {
 export const setActionsDom = (state, actions, childUid) => {
   const { $PanelActions } = state
 
-  const instance = VirtualDom.getViewletInstance(childUid)
+  const instance = ViewletInstances.getViewletInstance(childUid)
   if (!instance) {
     throw new Error(`child instance not found`)
   }

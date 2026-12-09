@@ -35,7 +35,7 @@ const setup = async () => {
   }
   const { dispose, focus } = await import('../src/parts/ChatRouteFocus/ChatRouteFocus.ts')
   cleanup.cancel = () => dispose(1)
-  const { setViewletInstance } = await import('@lvce-editor/virtual-dom')
+  const { setViewletInstance } = await import('../src/parts/ViewletInstances/ViewletInstances.ts')
   const root = document.createElement('div')
   root.innerHTML = '<textarea name="composer"></textarea>'
   document.body.append(root)

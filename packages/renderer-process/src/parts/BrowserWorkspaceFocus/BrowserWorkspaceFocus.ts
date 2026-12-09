@@ -1,4 +1,4 @@
-import { getViewletInstance } from '@lvce-editor/virtual-dom'
+import { getViewletInstance } from '../ViewletInstances/ViewletInstances.ts'
 
 const pendingSelections = new WeakMap<HTMLInputElement, ReturnType<typeof setTimeout>>()
 

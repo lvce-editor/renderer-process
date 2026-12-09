@@ -2,7 +2,7 @@
 @jest-environment jsdom
 */
 import { expect, test } from '@jest/globals'
-import { setViewletInstance } from '@lvce-editor/virtual-dom'
+import { setViewletInstance } from '../src/parts/ViewletInstances/ViewletInstances.ts'
 import { getMenuViewport } from '../src/parts/MenuViewport/MenuViewport.ts'
 
 test('uses the browser viewport for menus without a view owner', () => {

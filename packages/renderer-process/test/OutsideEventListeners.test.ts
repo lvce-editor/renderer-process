@@ -2,7 +2,8 @@
 @jest-environment jsdom
 */
 import { beforeEach, expect, jest, test } from '@jest/globals'
-import { getViewletInstance, VirtualDomElements } from '@lvce-editor/virtual-dom'
+import { VirtualDomElements } from '@lvce-editor/virtual-dom'
+import { getViewletInstance } from '../src/parts/ViewletInstances/ViewletInstances.ts'
 import * as ComponentUid from '../src/parts/ComponentUid/ComponentUid.ts'
 jest.unstable_mockModule('../src/parts/ExecuteViewletCommand/ExecuteViewletCommand.ts', () => ({ executeViewletCommand: jest.fn() }))
 const ExecuteViewletCommand = await import('../src/parts/ExecuteViewletCommand/ExecuteViewletCommand.ts')

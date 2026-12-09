@@ -1,4 +1,4 @@
-import { setViewletInstance } from '@lvce-editor/virtual-dom'
+import { setViewletInstance } from '../ViewletInstances/ViewletInstances.ts'
 import { createCanvasPresentation } from '../CreateCanvasPresentation/CreateCanvasPresentation.ts'
 import { getIsFirefox } from '../IsFirefox/IsFirefox.ts'
 import * as OffscreenCanvasState from '../OffscreenCanvasState/OffscreenCanvasState.ts'
