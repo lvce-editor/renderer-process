@@ -1,4 +1,4 @@
-import { getViewletInstance } from '@lvce-editor/virtual-dom'
+import { getViewletInstance } from '../ViewletInstances/ViewletInstances.ts'
 
 const selector = 'textarea[name="composer"]'
 const state: { handled: boolean; pending?: { cancel: () => void; id: number } } = { handled: false }

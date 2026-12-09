@@ -1,4 +1,4 @@
-import { getViewletInstance } from '@lvce-editor/virtual-dom'
+import { getViewletInstance } from '../ViewletInstances/ViewletInstances.ts'
 
 export const getMenuViewport = (uid?: number): { x: number; y: number; width: number; height: number } => {
   if (uid === undefined) {

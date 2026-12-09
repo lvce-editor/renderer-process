@@ -2,7 +2,7 @@
 @jest-environment jsdom
 */
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
-import { getViewletInstance, setViewletInstance } from '@lvce-editor/virtual-dom'
+import { getViewletInstance, setViewletInstance } from '../src/parts/ViewletInstances/ViewletInstances.ts'
 
 const transfer = jest.fn<(...args: readonly unknown[]) => Promise<void>>()
 const port = { close: jest.fn() }

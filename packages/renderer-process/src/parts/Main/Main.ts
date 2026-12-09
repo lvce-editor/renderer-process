@@ -42,5 +42,5 @@ export const main = async () => {
     await ErrorHandling.handleError(launchWorkersResult.error, true)
     return
   }
-  VirtualDom.setIpc(ViewletEventRouter)
+  VirtualDom.setIpc(ViewletEventRouter as Parameters<typeof VirtualDom.setIpc>[0])
 }

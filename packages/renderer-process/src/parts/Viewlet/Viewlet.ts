@@ -1,4 +1,4 @@
-import { getViewletInstance, setViewletInstance } from '@lvce-editor/virtual-dom'
+import { getViewletInstance, setViewletInstance } from '../ViewletInstances/ViewletInstances.ts'
 import * as ApplyPatch from '../ApplyPatch/ApplyPatch.ts'
 import * as Assert from '../Assert/Assert.ts'
 import * as AttachEvents from '../AttachEvents/AttachEvents.ts'

@@ -2,7 +2,7 @@
 @jest-environment jsdom
 */
 import { afterEach, expect, test } from '@jest/globals'
-import { setViewletInstance } from '@lvce-editor/virtual-dom'
+import { setViewletInstance } from '../src/parts/ViewletInstances/ViewletInstances.ts'
 import * as Widget from '../src/parts/Widget/Widget.ts'
 import * as Notification from '../src/parts/Notification/Notification.ts'
 

@@ -1,4 +1,4 @@
-import { getViewletInstance } from '@lvce-editor/virtual-dom'
+import { getViewletInstance } from '../ViewletInstances/ViewletInstances.ts'
 import * as ExecuteViewletCommand from '../ExecuteViewletCommand/ExecuteViewletCommand.ts'
 
 export interface OutsideEventListener {

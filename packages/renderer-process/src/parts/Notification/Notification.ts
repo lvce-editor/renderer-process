@@ -1,4 +1,4 @@
-import { getViewletInstance } from '@lvce-editor/virtual-dom'
+import { getViewletInstance } from '../ViewletInstances/ViewletInstances.ts'
 import * as IconButton from '../IconButton/IconButton.ts'
 import * as Promises from '../Promises/Promises.ts'
 import * as RendererWorker from '../RendererWorker/RendererWorker.ts'
