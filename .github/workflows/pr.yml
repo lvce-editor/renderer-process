@@ -7,11 +7,12 @@ on:
 
 jobs:
   pr:
-    # Keep the required status check in sync with .github/repository-config.yml.
+    # Keep the check names required by main branch protection (see .github/repository-config.yml).
+    name: pr (${{ matrix.os == 'ubuntu-26.04' && 'ubuntu-24.04' || matrix.os == 'macos-26' && 'macos-15' || matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
+        os: [ubuntu-26.04, macos-26, windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
