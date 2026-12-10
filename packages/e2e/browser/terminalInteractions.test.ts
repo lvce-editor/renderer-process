@@ -3,31 +3,22 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { after, before, test } from 'node:test'
 import { build } from 'esbuild'
-import { chromium } from 'playwright'
+import { chromium, type Browser } from 'playwright'
 
-let browser
-let bundle
-let css
+let browser: Browser
+let bundle: string
+let css: string
 
 before(async () => {
   const result = await build({
     bundle: true,
     format: 'iife',
     globalName: 'ViewletTerminal',
-    stdin: {
-      contents: `
-        export * from './ViewletTerminal2/ViewletTerminal2.ts'
-        export * as KeyBindingsState from './KeyBindingsState/KeyBindingsState.ts'
-        export { KeyCode, KeyModifier } from '@lvce-editor/constants'
-      `,
-      loader: 'ts',
-      resolveDir: fileURLToPath(new URL('../../renderer-process/src/parts/', import.meta.url)),
-    },
     plugins: [
       {
         name: 'capture-terminal-commands',
         setup(builder) {
-          builder.onResolve({ filter: /ForwardCommand\.ts$/ }, () => ({ path: 'commands', namespace: 'test' }))
+          builder.onResolve({ filter: /ForwardCommand\.ts$/ }, () => ({ namespace: 'test', path: 'commands' }))
           builder.onLoad({ filter: /.*/, namespace: 'test' }, () => ({
             contents: `
               export const handleInput = (uid, data) => globalThis.inputs.push([uid, data])
@@ -38,6 +29,15 @@ before(async () => {
         },
       },
     ],
+    stdin: {
+      contents: `
+        export * from './ViewletTerminal2/ViewletTerminal2.ts'
+        export * as KeyBindingsState from './KeyBindingsState/KeyBindingsState.ts'
+        export { KeyCode, KeyModifier } from '@lvce-editor/constants'
+      `,
+      loader: 'ts',
+      resolveDir: fileURLToPath(new URL('../../renderer-process/src/parts/', import.meta.url)),
+    },
     write: false,
   })
   bundle = result.outputFiles[0].text
@@ -67,7 +67,7 @@ for (const modifiers of [[], ['Control'], ['Alt']]) {
           'server listening on http://localhost:3000/\\r\\nwatching for changes\\r\\n\\r\\n\\r\\n', resolve))
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       })()`)
-      const point = await page.evaluate(`(() => {
+      const point = await page.evaluate<{ x: number; y: number }>(`(() => {
         const rect = state.$Viewlet.querySelector('.xterm-screen').getBoundingClientRect()
         return { x: rect.x + 25.5 * rect.width / state.terminal.cols, y: rect.y + 0.5 * rect.height / state.terminal.rows }
       })()`)
@@ -85,7 +85,7 @@ for (const modifiers of [[], ['Control'], ['Alt']]) {
 
       await page.keyboard.type('test')
       await page.keyboard.press('ArrowLeft')
-      assert.equal(await page.evaluate("inputs.map(([, data]) => data).join('')"), 'test\u001B[D')
+      assert.equal(await page.evaluate("inputs.map(([, data]) => data).join('')"), 'test\u{1B}[D')
       await page.evaluate('ViewletTerminal.dispose(state)')
     } finally {
       await page.close()
@@ -96,7 +96,7 @@ for (const modifiers of [[], ['Control'], ['Alt']]) {
 test('Ctrl+Shift+C copies the terminal selection without sending a shell interrupt', async () => {
   const page = await browser.newPage({ permissions: ['clipboard-read', 'clipboard-write'] })
   try {
-    await page.route('http://localhost/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }))
+    await page.route('http://localhost/', (route) => route.fulfill({ body: '<!doctype html>', contentType: 'text/html' }))
     await page.goto('http://localhost/')
     await page.addStyleTag({ content: `${css} .XtermTerminal { width: 800px; height: 340px; }` })
     await page.addScriptTag({ content: bundle })
@@ -125,7 +125,7 @@ test('Ctrl+Shift+C copies the terminal selection without sending a shell interru
 
     await page.evaluate('state.terminal.clearSelection()')
     await page.keyboard.press('Control+c')
-    assert.deepEqual(await page.evaluate('inputs'), [[42, '\u0003']])
+    assert.deepEqual(await page.evaluate('inputs'), [[42, '\u{3}']])
     await page.evaluate('ViewletTerminal.dispose(state)')
   } finally {
     await page.close()
@@ -172,7 +172,7 @@ test('Ctrl+P reaches the workbench keybinding handler instead of the shell while
       ViewletTerminal.KeyBindingsState.setIdentifiers(new Uint32Array())
     })()`)
     await page.keyboard.press('Control+p')
-    assert.deepEqual(await page.evaluate('inputs'), [[42, '\u0010']])
+    assert.deepEqual(await page.evaluate('inputs'), [[42, '\u{10}']])
     assert.deepEqual(await page.evaluate('workbenchKeys'), [])
     await page.evaluate('ViewletTerminal.dispose(state)')
   } finally {

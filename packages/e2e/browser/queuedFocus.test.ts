@@ -7,10 +7,10 @@ import { chromium } from 'playwright'
 test('a queued Explorer render preserves a newer address-bar focus choice', async () => {
   const result = await build({
     bundle: true,
-    format: 'iife',
-    external: ['node:*', 'electron', 'ws'],
-    globalName: 'Viewlet',
     entryPoints: [fileURLToPath(new URL('../../renderer-process/src/parts/Viewlet/Viewlet.ts', import.meta.url))],
+    external: ['node:*', 'electron', 'ws'],
+    format: 'iife',
+    globalName: 'Viewlet',
     write: false,
   })
   const browser = await chromium.launch({ headless: true })
@@ -18,10 +18,10 @@ test('a queued Explorer render preserves a newer address-bar focus choice', asyn
     const page = await browser.newPage()
     await page.addScriptTag({ content: result.outputFiles[0].text })
     const transaction = await page.evaluate(() => {
-      const viewlet = globalThis.Viewlet
+      const viewlet = (globalThis as any).Viewlet
       viewlet.createFunctionalRoot('Explorer', 901, true)
       viewlet.executeCommands([['Viewlet.appendToBody', 901]])
-      const explorer = document.body.firstElementChild
+      const explorer = document.body.firstElementChild as HTMLElement
       explorer.className = 'Explorer'
       explorer.tabIndex = 0
       const address = document.createElement('input')
@@ -34,7 +34,7 @@ test('a queued Explorer render preserves a newer address-bar focus choice', asyn
       ])
     })
     await page.locator('[name="address"]').fill('known')
-    await page.evaluate((id) => globalThis.Viewlet.commitPending(901, id), transaction)
+    await page.evaluate((id) => (globalThis as any).Viewlet.commitPending(901, id), transaction)
     assert.equal(await page.locator('[name="address"]').evaluate((input) => document.activeElement === input), true)
     assert.equal(await page.locator('[name="address"]').inputValue(), 'known')
     assert.equal(await page.locator('.Explorer').evaluate((element) => element.style.width), '321px')

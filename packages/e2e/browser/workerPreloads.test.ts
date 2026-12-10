@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import { build } from 'esbuild'
-import { chromium } from 'playwright'
+import { chromium, type Browser } from 'playwright'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
-const bundle = async (contents) => {
+const bundle = async (contents: string): Promise<string> => {
   const result = await build({
-    stdin: { contents, resolveDir: root },
     bundle: true,
-    format: 'esm',
     external: ['node:*', 'electron', 'ws'],
+    format: 'esm',
+    stdin: { contents, resolveDir: root },
     write: false,
   })
   return result.outputFiles[0].text
@@ -37,15 +38,16 @@ test('precreated workers retain their port for normal initialization, reuse and 
   `)
   const server = createServer((request, response) => {
     response.setHeader('Content-Type', request.url === '/' ? 'text/html' : 'text/javascript')
-    response.end(request.url === '/parent.js' ? parent : request.url === '/child.js' ? child : '<html></html>')
+    const scripts: Record<string, string> = { '/child.js': child, '/parent.js': parent }
+    response.end(scripts[request.url ?? ''] ?? '<html></html>')
   })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
-  let browser
+  let browser: Browser | undefined
   try {
     browser = await chromium.launch({ headless: true })
     const page = await browser.newPage()
-    await page.goto(`http://127.0.0.1:${server.address().port}`)
+    await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}`)
     await page.evaluate(async (parentUrl) => {
       const api = await import(parentUrl)
       const config = document.createElement('script')
@@ -69,7 +71,7 @@ test('precreated workers retain their port for normal initialization, reuse and 
         },
       }
       // This is the same name-based request used by the normal renderer-worker launcher.
-      await api.IpcParent.create({ method: 0, name: 'File System Worker', id: 42 })
+      await api.IpcParent.create({ id: 42, method: 0, name: 'File System Worker' })
       if (api.IpcStates.has('File System Worker')) throw new Error('Port was not consumed')
       transferredPort.start()
       const rpc = await api.MessagePortRpcParent.create({ commandMap: {}, isMessagePortOpen: true, messagePort: transferredPort })
@@ -85,6 +87,6 @@ test('precreated workers retain their port for normal initialization, reuse and 
     assert.equal(page.workers().length <= 1, true)
   } finally {
     await browser?.close()
-    await new Promise((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())))
+    await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())))
   }
 })

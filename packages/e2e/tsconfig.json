@@ -1,10 +1,10 @@
 {
   "compilerOptions": {
     "target": "esnext",
-    "lib": ["esnext", "WebWorker"],
+    "lib": ["esnext", "WebWorker", "DOM"],
     "checkJs": true,
     "module": "nodenext",
-    "types": [],
+    "types": ["node"],
     "moduleResolution": "nodenext",
     "rootDir": ".",
     "allowJs": true,
@@ -17,5 +17,5 @@
     "noImplicitAny": false,
     "composite": true
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "browser"]
 }
