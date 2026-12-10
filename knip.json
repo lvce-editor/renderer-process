@@ -29,8 +29,6 @@
       }
     },
     "packages/server": {
-      "entry": ["src/postinstall.js"],
-      "project": ["src/**/*.js"],
       "ignoreDependencies": ["@lvce-editor/server"]
     }
   }
