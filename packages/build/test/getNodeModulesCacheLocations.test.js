@@ -16,7 +16,6 @@ test('includes every workspace package manifest', () => {
     '.github/workflows/release.yml',
     'packages/build/src/computeNodeModulesCacheKey.js',
     'packages/build/src/getNodeModulesCacheLocations.js',
-    'packages/server/src/postinstall.js',
   ])
 })
 

@@ -7,7 +7,7 @@ const main = async () => {
     cwd: root,
     stdio: 'inherit',
   })
-  execa('node', ['node_modules/@lvce-editor/server/bin/server.js', '--test-path=packages/e2e'], {
+  execa('node', ['node_modules/@lvce-editor/server/bin/server.js', '--link=.tmp/dist', '--test-path=packages/e2e'], {
     cwd: root,
     stdio: 'inherit',
   })

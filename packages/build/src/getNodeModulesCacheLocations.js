@@ -17,6 +17,5 @@ export const getNodeModulesCacheLocations = (packageNames) => {
     '.github/workflows/release.yml',
     'packages/build/src/computeNodeModulesCacheKey.js',
     'packages/build/src/getNodeModulesCacheLocations.js',
-    'packages/server/src/postinstall.js',
   ]
 }
