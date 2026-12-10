@@ -4,20 +4,20 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseAst } from 'rollup/parseAst'
-import { root } from '../src/root.js'
+import { root } from '../src/root.ts'
 
 // Inspect the shipped module graph: a lazy source import alone is insufficient
 // when the bundler inlines dynamic imports and evaluates the player eagerly.
 test('normal renderer startup does not load the session replay player', async () => {
-  const visited = new Set()
-  const dynamicImports = []
-  const visit = async (path) => {
+  const visited = new Set<string>()
+  const dynamicImports: string[] = []
+  const visit = async (path: string): Promise<void> => {
     if (visited.has(path)) return
     visited.add(path)
     const source = await readFile(path, 'utf8')
     assert.ok(!source.includes('SessionReplaySurface'), `Replay player is eagerly bundled in ${path}`)
-    const ast = parseAst(source)
-    const walk = async (node) => {
+    const ast: any = parseAst(source)
+    const walk = async (node: any): Promise<void> => {
       if (!node || typeof node !== 'object') return
       if (node.type === 'ImportExpression' && typeof node.source.value === 'string') {
         dynamicImports.push(fileURLToPath(new URL(node.source.value, pathToFileURL(path))))

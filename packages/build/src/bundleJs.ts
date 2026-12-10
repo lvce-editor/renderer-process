@@ -1,10 +1,10 @@
 import { VError } from '@lvce-editor/verror'
+import replace from '@rollup/plugin-replace'
 import { join } from 'node:path'
 import * as rollup from 'rollup'
-import replace from '@rollup/plugin-replace'
 
-const getExternal = (babelExternal, initialExternal) => {
-  const external = [...initialExternal]
+const getExternal = (babelExternal: boolean, initialExternal: string[]): (string | RegExp)[] => {
+  const external: (string | RegExp)[] = [...initialExternal]
   if (babelExternal) {
     external.push(/babel-parser\.js$/)
   }
@@ -13,11 +13,18 @@ const getExternal = (babelExternal, initialExternal) => {
   return external
 }
 
-/**
- *
- * @param {{from:string,cwd:string, exclude?:string[], platform:'node'|'webworker'|'web'|'node/cjs', minify?:boolean, codeSplitting?:boolean, babelExternal?:boolean, typescript?:boolean, outFile:string
- * allowCyclicDependencies?:boolean, external?:string[], paths?:Record<string, string> }} param0
- */
+interface BundleJsOptions {
+  readonly cwd: string
+  readonly from: string
+  readonly platform?: 'node' | 'webworker' | 'web' | 'node/cjs'
+  readonly codeSplitting?: boolean
+  readonly babelExternal?: boolean
+  readonly external?: string[]
+  readonly paths?: Record<string, string>
+  readonly typescript?: boolean
+  readonly outFile: string
+}
+
 export const bundleJs = async ({
   cwd,
   from,
@@ -27,10 +34,10 @@ export const bundleJs = async ({
   paths = {},
   typescript = from.endsWith('.ts'),
   outFile,
-}) => {
+}: BundleJsOptions): Promise<void> => {
   try {
     const allExternal = getExternal(babelExternal, external)
-    const plugins = []
+    const plugins: any[] = []
     plugins.push(
       // @ts-ignore
       replace({
@@ -60,10 +67,7 @@ export const bundleJs = async ({
         }),
       )
     }
-    /**
-     * @type {import('rollup').RollupOptions}
-     */
-    const inputOptions = {
+    const inputOptions: rollup.RollupOptions = {
       cache: false,
       input: join(cwd, from),
       preserveEntrySignatures: 'strict',
@@ -81,15 +85,9 @@ export const bundleJs = async ({
       const timings = result.getTimings()
       console.log({ timings })
     }
-    /**
-     * @type {import('rollup').ModuleFormat}
-     */
-    let outputFormat = 'es'
+    const outputFormat: rollup.ModuleFormat = 'es'
 
-    /**
-     * @type {import('rollup').OutputOptions}
-     */
-    const outputOptions = {
+    const outputOptions: rollup.OutputOptions = {
       paths,
       sourcemap: false,
       format: outputFormat,
@@ -108,6 +106,6 @@ export const bundleJs = async ({
     }
     await result.write(outputOptions)
   } catch (error) {
-    throw new VError(error, `Failed to bundle js`)
+    throw new VError(error as Error, `Failed to bundle js`)
   }
 }
