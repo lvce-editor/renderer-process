@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { root } from './root.js'
+import { root } from './root.ts'
 
-export const getNodeModulesCacheLocations = (packageNames) => {
+export const getNodeModulesCacheLocations = (packageNames: string[]): string[] => {
   const workspacePackageLocations = packageNames
     .toSorted()
     .filter((packageName) => existsSync(join(root, 'packages', packageName, 'package.json')))
@@ -15,7 +15,7 @@ export const getNodeModulesCacheLocations = (packageNames) => {
     '.github/workflows/pr.yml',
     '.github/workflows/ci.yml',
     '.github/workflows/release.yml',
-    'packages/build/src/computeNodeModulesCacheKey.js',
-    'packages/build/src/getNodeModulesCacheLocations.js',
+    'packages/build/src/computeNodeModulesCacheKey.ts',
+    'packages/build/src/getNodeModulesCacheLocations.ts',
   ]
 }
