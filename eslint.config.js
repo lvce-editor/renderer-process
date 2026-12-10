@@ -57,6 +57,24 @@ export default defineConfig([
     },
   },
   {
+    // Browser tests run under node:test with raw Playwright and esbuild bundles,
+    // not the test-with-playwright harness that the e2e plugin rules target.
+    files: ['packages/e2e/browser/**/*.ts'],
+    languageOptions: {
+      globals: {
+        document: 'readonly',
+        requestAnimationFrame: 'readonly',
+        WheelEvent: 'readonly',
+      },
+    },
+    rules: {
+      'e2e/no-imports': 'off',
+      'e2e/no-direct-click': 'off',
+      'unicorn/no-global-object-property-assignment': 'off',
+      'unicorn/no-top-level-assignment-in-function': 'off',
+    },
+  },
+  {
     files: ['**/test/**/*.ts'],
     rules: {
       'unicorn/better-dom-traversing': 'off',

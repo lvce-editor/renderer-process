@@ -12,8 +12,8 @@
       "ignoreDependencies": ["@lvce-editor/verror", "esbuild"]
     },
     "packages/e2e": {
-      "entry": ["src/**/*.ts"],
-      "project": ["src/**/*.ts"]
+      "entry": ["src/**/*.ts", "browser/**/*.test.ts"],
+      "project": ["src/**/*.ts", "browser/**/*.ts"]
     },
     "packages/memory": {
       "entry": ["src/measureMemory.ts"],
