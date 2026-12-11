@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignoreIssues": {
-    "packages/memory/src/config.ts": ["exports"]
+    "packages/build/src/config.ts": ["exports"]
   },
   "workspaces": {
     ".": {
@@ -14,10 +14,6 @@
     "packages/e2e": {
       "entry": ["src/**/*.ts", "browser/**/*.test.ts"],
       "project": ["src/**/*.ts", "browser/**/*.ts"]
-    },
-    "packages/memory": {
-      "entry": ["src/measureMemory.ts"],
-      "project": ["src/**/*.ts"]
     },
     "packages/renderer-process": {
       "entry": ["src/rendererProcessMain.ts", "src/xterm.ts", "src/sessionReplayPlayer.ts", "test/**/*.test.ts"],
