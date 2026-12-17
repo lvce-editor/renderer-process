@@ -43,11 +43,14 @@ test('type dispatches input event', () => {
   expect(events[0]).toBeInstanceOf(InputEvent)
 })
 
+const XtermBackspace = '\u{7F}'
+const XtermEscape = '\u{1B}'
+
 test.each([
   ['a', 'a'],
-  ['Backspace', '\u{7F}'],
+  ['Backspace', XtermBackspace],
   ['Enter', '\r'],
-  ['Escape', '\u{1B}'],
+  ['Escape', XtermEscape],
   ['Space', ' '],
   ['Tab', '\t'],
 ])('keyboard action sends %s to a focused xterm textarea', (key, expectedData) => {

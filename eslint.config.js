@@ -75,6 +75,14 @@ export default defineConfig([
     },
   },
   {
+    // The browser tests import `chromium` from `playwright` directly, which
+    // `@lvce-editor/test-with-playwright` does not expose.
+    files: ['packages/e2e/package.json'],
+    rules: {
+      'eslint-config/no-redundant-playwright': 'off',
+    },
+  },
+  {
     files: ['**/test/**/*.ts'],
     rules: {
       'unicorn/better-dom-traversing': 'off',
