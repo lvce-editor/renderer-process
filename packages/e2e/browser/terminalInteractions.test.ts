@@ -5,6 +5,10 @@ import { after, before, test } from 'node:test'
 import { build } from 'esbuild'
 import { chromium, type Browser } from 'playwright'
 
+const Escape = '\u{1B}'
+const ControlC = '\u{3}'
+const ControlP = '\u{10}'
+
 let browser: Browser
 let bundle: string
 let css: string
@@ -85,7 +89,7 @@ for (const modifiers of [[], ['Control'], ['Alt']]) {
 
       await page.keyboard.type('test')
       await page.keyboard.press('ArrowLeft')
-      assert.equal(await page.evaluate("inputs.map(([, data]) => data).join('')"), 'test\u{1B}[D')
+      assert.equal(await page.evaluate("inputs.map(([, data]) => data).join('')"), `test${Escape}[D`)
       await page.evaluate('ViewletTerminal.dispose(state)')
     } finally {
       await page.close()
@@ -125,7 +129,7 @@ test('Ctrl+Shift+C copies the terminal selection without sending a shell interru
 
     await page.evaluate('state.terminal.clearSelection()')
     await page.keyboard.press('Control+c')
-    assert.deepEqual(await page.evaluate('inputs'), [[42, '\u{3}']])
+    assert.deepEqual(await page.evaluate('inputs'), [[42, ControlC]])
     await page.evaluate('ViewletTerminal.dispose(state)')
   } finally {
     await page.close()
@@ -172,7 +176,7 @@ test('Ctrl+P reaches the workbench keybinding handler instead of the shell while
       ViewletTerminal.KeyBindingsState.setIdentifiers(new Uint32Array())
     })()`)
     await page.keyboard.press('Control+p')
-    assert.deepEqual(await page.evaluate('inputs'), [[42, '\u{10}']])
+    assert.deepEqual(await page.evaluate('inputs'), [[42, ControlP]])
     assert.deepEqual(await page.evaluate('workbenchKeys'), [])
     await page.evaluate('ViewletTerminal.dispose(state)')
   } finally {

@@ -40,14 +40,17 @@ const isXtermTextArea = (element: Element | null): element is HTMLTextAreaElemen
   return element instanceof HTMLTextAreaElement && element.classList.contains('xterm-helper-textarea')
 }
 
+const XtermBackspace = '\u{7F}'
+const XtermEscape = '\u{1B}'
+
 const getXtermInput = (options) => {
   switch (options.key) {
     case 'Backspace':
-      return '\u{7F}'
+      return XtermBackspace
     case 'Enter':
       return '\r'
     case 'Escape':
-      return '\u{1B}'
+      return XtermEscape
     case 'Space':
       return ' '
     case 'Tab':

@@ -31,7 +31,7 @@ test.each(['javascript:alert(1)', 'data:text/html,test', 'ftp://trello.com/icon.
   'rejects an invalid favicon without changing the current icon: %s',
   (url) => {
     Favicon.set('https://trello.com/current.png')
-    expect(() => Favicon.set(url)).toThrow()
+    expect(() => Favicon.set(url)).toThrow(/Favicon URL must use HTTPS or PNG\/SVG image data|Invalid URL/)
     expect(document.head.querySelector('link[rel=icon]')!.getAttribute('href')).toBe('https://trello.com/current.png')
   },
 )

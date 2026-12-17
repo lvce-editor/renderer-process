@@ -30,7 +30,7 @@ export const readImage = async () => {
   for (const item of items) {
     const type = item.types.find((type) => type.startsWith('image/'))
     if (type) {
-      return await item.getType(type)
+      return item.getType(type)
     }
   }
   return undefined
