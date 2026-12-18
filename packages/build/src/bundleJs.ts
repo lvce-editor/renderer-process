@@ -34,7 +34,7 @@ export const bundleJs = async ({
   paths = {},
   typescript = from.endsWith('.ts'),
   outFile,
-}: BundleJsOptions): Promise<void> => {
+}: BundleJsOptions): Promise<readonly string[]> => {
   try {
     const allExternal = getExternal(babelExternal, external)
     const plugins: any[] = []
@@ -104,7 +104,20 @@ export const bundleJs = async ({
       },
       hoistTransitiveImports: false,
     }
-    await result.write(outputOptions)
+    const { output } = await result.write(outputOptions)
+    await result.close()
+    // Ids of the modules whose code ended up in the output, used for the bundled dependency SBOM.
+    const moduleIds: string[] = []
+    for (const item of output) {
+      if (item.type === 'chunk') {
+        for (const [moduleId, renderedModule] of Object.entries(item.modules)) {
+          if (renderedModule.renderedLength > 0) {
+            moduleIds.push(moduleId)
+          }
+        }
+      }
+    }
+    return moduleIds
   } catch (error) {
     throw new VError(error as Error, `Failed to bundle js`)
   }

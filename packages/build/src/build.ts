@@ -1,7 +1,9 @@
 import { execa } from 'execa'
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { bundleJs } from './bundleJs.ts'
+import { writeBundledDependenciesSbom } from './bundledDependencies.ts'
 import { root } from './root.ts'
 
 const dist = join(root, '.tmp', 'dist')
@@ -52,7 +54,7 @@ const getVersion = async (): Promise<string> => {
 await rm(dist, { recursive: true, force: true })
 await mkdir(dist, { recursive: true })
 
-await bundleJs({
+const rendererProcessModuleIds = await bundleJs({
   cwd: root,
   from: 'packages/renderer-process/src/rendererProcessMain.ts',
   platform: 'webworker',
@@ -66,7 +68,7 @@ await bundleJs({
   },
 })
 
-await bundleJs({
+const xtermModuleIds = await bundleJs({
   cwd: root,
   from: 'packages/renderer-process/src/xterm.ts',
   platform: 'webworker',
@@ -74,14 +76,15 @@ await bundleJs({
   external: [],
 })
 
-await bundleJs({
+const sessionReplayPlayerModuleIds = await bundleJs({
   cwd: root,
   from: 'packages/renderer-process/src/sessionReplayPlayer.ts',
   platform: 'webworker',
   outFile: '.tmp/dist/dist/sessionReplayPlayer.js',
 })
 
-await cp(new URL(import.meta.resolve('@lvce-editor/session-replay-worker/worker')), join(dist, 'dist/sessionReplayWorkerMain.js'))
+const sessionReplayWorkerUrl = new URL(import.meta.resolve('@lvce-editor/session-replay-worker/worker'))
+await cp(sessionReplayWorkerUrl, join(dist, 'dist/sessionReplayWorkerMain.js'))
 
 const version = await getVersion()
 
@@ -98,6 +101,12 @@ packageJson.version = version
 packageJson.main = 'dist/rendererProcessMain.js'
 
 await writeJson(join(dist, 'package.json'), packageJson)
+await writeBundledDependenciesSbom({
+  moduleIds: [...rendererProcessModuleIds, ...xtermModuleIds, ...sessionReplayPlayerModuleIds, fileURLToPath(sessionReplayWorkerUrl)],
+  name: packageJson.name,
+  version,
+  outFile: join(dist, 'dist', 'bundled-dependencies.cdx.json'),
+})
 
 await cp(join(root, 'README.md'), join(dist, 'README.md'))
 await cp(join(root, 'LICENSE'), join(dist, 'LICENSE'))
