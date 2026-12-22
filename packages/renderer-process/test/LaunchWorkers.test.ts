@@ -50,7 +50,7 @@ test('launchWorkers - does not launch the drag and drop worker', async () => {
   mockHydrateEditorWorker.mockResolvedValue({ ok: true, value: undefined })
   mockHydrateSyntaxHighlightingWorker.mockResolvedValue({ ok: true, value: undefined })
 
-  await expect(LaunchWorkers.launchWorkers()).resolves.toEqual({ ok: true, value: undefined })
+  await expect(LaunchWorkers.launchWorkers()).resolves.toStrictEqual({ ok: true, value: undefined })
   expect(mockHydrateDragAndDropWorker).not.toHaveBeenCalled()
 })
 
@@ -71,7 +71,7 @@ test('launchWorkers - returns first worker error', async () => {
 
   const result = await LaunchWorkers.launchWorkers()
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error,
     ok: false,
   })
@@ -82,7 +82,7 @@ test('missing configuration preloads all nine default workers', async () => {
   expect(mockHydrateRendererWorker).toHaveBeenCalledTimes(1)
   expect(mockHydrateEditorWorker).toHaveBeenCalledTimes(1)
   expect(mockHydrateSyntaxHighlightingWorker).toHaveBeenCalledTimes(1)
-  expect(preloadWorker.mock.calls.map(([name]) => name)).toEqual([
+  expect(preloadWorker.mock.calls.map(([name]) => name)).toStrictEqual([
     'Extension Management Worker',
     'File System Worker',
     'Activity Bar Worker',
@@ -113,7 +113,7 @@ test('a subset preloads each selected worker once', async () => {
 test('preloads application workers with their configured worker URLs', async () => {
   getConfiguredWorkerUrl.mockReturnValue(['activityBarWorker', 'mainAreaWorker', 'statusBarWorker', 'iconThemeWorker'])
   await LaunchWorkers.launchWorkers()
-  expect(preloadWorker.mock.calls).toEqual([
+  expect(preloadWorker.mock.calls).toStrictEqual([
     ['Activity Bar Worker', 'activity-bar-worker', 'activityBarWorkerMain.js', 'develop.activityBarWorkerPath'],
     ['Main Area Worker', 'main-area-worker', 'mainAreaWorkerMain.js', 'develop.mainAreaWorkerPath'],
     ['Status Bar Worker', 'status-bar-worker', 'statusBarWorkerMain.js', 'develop.statusBarWorkerPath'],
@@ -125,5 +125,5 @@ test('additional worker errors are returned to startup', async () => {
   const error = new Error('File system worker failed')
   getConfiguredWorkerUrl.mockReturnValue(['fileSystemWorker'])
   preloadWorker.mockResolvedValue({ error, ok: false })
-  await expect(LaunchWorkers.launchWorkers()).resolves.toEqual({ error, ok: false })
+  await expect(LaunchWorkers.launchWorkers()).resolves.toStrictEqual({ error, ok: false })
 })

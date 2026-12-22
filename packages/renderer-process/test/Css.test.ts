@@ -169,7 +169,7 @@ test('removeCssStyleSheet', () => {
 
   Css.removeCssStyleSheet('1')
 
-  expect(document.adoptedStyleSheets).toEqual([other])
+  expect(document.adoptedStyleSheets).toStrictEqual([other])
   expect(CssState.remove).toHaveBeenCalledWith('1')
 })
 
@@ -259,5 +259,5 @@ test('unknown text does not match an uninitialized cache entry', () => {
   jest.mocked(CssState.get).mockReturnValue(sheet)
   jest.mocked(CssState.getText).mockReturnValue(undefined)
   Css.addCssStyleSheet('EditorGroup', undefined)
-  expect(jest.mocked(sheet.replaceSync).mock.calls).toEqual([[undefined]])
+  expect(jest.mocked(sheet.replaceSync).mock.calls).toStrictEqual([[undefined]])
 })

@@ -46,7 +46,7 @@ test('show', () => {
       label: 'item 3',
     },
   ])
-  expect(getSimpleList(Menu.state.$$Menus[0])).toEqual(['item 1', '', 'item 2', 'item 3'])
+  expect(getSimpleList(Menu.state.$$Menus[0])).toStrictEqual(['item 1', '', 'item 2', 'item 3'])
 })
 
 test('show - with invalid item', () => {

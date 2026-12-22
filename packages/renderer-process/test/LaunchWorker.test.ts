@@ -32,7 +32,7 @@ test('launchWorker - success result', async () => {
     url: '/test/worker.js',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ok: true,
     value: rpc,
   })
@@ -74,7 +74,7 @@ test('launchWorker - error result', async () => {
     url: '/test/worker.js',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error,
     ok: false,
   })

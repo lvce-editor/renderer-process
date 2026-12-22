@@ -26,7 +26,7 @@ test('resolves an Electron file path before the file crosses a worker boundary',
   getFilePathElectron.mockResolvedValue('/tmp/notes.txt')
   globalThis.electronGlobals = {}
 
-  await expect(FileHandles.get([1])).resolves.toEqual([{ ...item, path: '/tmp/notes.txt' }])
+  await expect(FileHandles.get([1])).resolves.toStrictEqual([{ ...item, path: '/tmp/notes.txt' }])
   expect(handle.getFile).toHaveBeenCalledTimes(1)
   expect(getFilePathElectron).toHaveBeenCalledWith(file)
 })
@@ -38,7 +38,7 @@ test('uses a native file already attached to a dropped handle', async () => {
   getFilePathElectron.mockResolvedValue('/tmp/notes.txt')
   globalThis.electronGlobals = {}
 
-  await expect(FileHandles.get([1])).resolves.toEqual([{ ...item, path: '/tmp/notes.txt' }])
+  await expect(FileHandles.get([1])).resolves.toStrictEqual([{ ...item, path: '/tmp/notes.txt' }])
   expect(getFilePathElectron).toHaveBeenCalledWith(file)
 })
 
@@ -47,6 +47,6 @@ test('does not resolve file paths outside Electron', async () => {
   const item = { kind: 'file-legacy', type: 'text/plain', value: file }
   getFileHandles.mockResolvedValue([item])
 
-  await expect(FileHandles.get([1])).resolves.toEqual([item])
+  await expect(FileHandles.get([1])).resolves.toStrictEqual([item])
   expect(getFilePathElectron).not.toHaveBeenCalled()
 })

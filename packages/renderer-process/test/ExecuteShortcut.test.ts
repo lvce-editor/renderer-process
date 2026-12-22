@@ -22,16 +22,16 @@ test('embedding shortcuts wait for earlier input and hold later input until comp
   const later = EditorEventQueue.runInput(async () => {
     calls.push('later edit')
   })
-  expect(calls).toEqual(['edit'])
+  expect(calls).toStrictEqual(['edit'])
   inputDone.resolve()
   await first
   await Promise.resolve()
   await Promise.resolve()
   expect(invoke).toHaveBeenCalledWith('Application.execute', 'source', 'Editor.save')
-  expect(calls).toEqual(['edit', 'save'])
+  expect(calls).toStrictEqual(['edit', 'save'])
   shortcutDone.resolve()
   await Promise.all([shortcut, later])
-  expect(calls).toEqual(['edit', 'save', 'later edit'])
+  expect(calls).toStrictEqual(['edit', 'save', 'later edit'])
 })
 
 test('a rejected embedding shortcut reports its failure and releases later input', async () => {

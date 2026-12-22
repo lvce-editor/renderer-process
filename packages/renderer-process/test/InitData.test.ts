@@ -63,7 +63,7 @@ test('getInitData works without html config', async () => {
   const InitData = await import('../src/parts/InitData/InitData.ts')
   const initData = InitData.getInitData()
 
-  expect(initData.Config).toEqual({
+  expect(initData.Config).toStrictEqual({
     assetDir: '',
     platform: 3,
     shouldLaunchMultipleWorkers: expect.any(Boolean),

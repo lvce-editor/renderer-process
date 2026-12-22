@@ -106,7 +106,7 @@ test('querySelector supports numeric css, text, hasText and nth steps', () => {
       { selector: 'button', type: 1 },
       { index: 9, type: 4 },
     ]),
-  ).toEqual([])
+  ).toStrictEqual([])
 })
 
 test('querySelectorOne prints numeric selectors in errors', () => {

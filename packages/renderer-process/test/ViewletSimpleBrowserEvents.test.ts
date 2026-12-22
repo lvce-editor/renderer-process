@@ -148,14 +148,14 @@ test('focusing web contents clears the address selection even while it remains t
   document.body.append(target)
   target.focus()
   target.select()
-  expect([target.selectionStart, target.selectionEnd]).toEqual([0, target.value.length])
+  expect([target.selectionStart, target.selectionEnd]).toStrictEqual([0, target.value.length])
 
   // Native WebContentsView focus blurs the document without changing its active element.
   jest.spyOn(document, 'hasFocus').mockReturnValue(false)
   handleBlur({ relatedTarget: null, target })
 
   expect(document.activeElement).toBe(target)
-  expect([target.selectionStart, target.selectionEnd]).toEqual([0, 0])
+  expect([target.selectionStart, target.selectionEnd]).toStrictEqual([0, 0])
   expect(target.value).toBe('https://example.com')
   expect(ViewletSimpleBrowserFunctions.closeSuggestions).toHaveBeenCalledTimes(1)
 })
@@ -175,5 +175,5 @@ test('returning from web contents selects the address again', () => {
   ViewletSimpleBrowserEvents.handleFocus({ target })
   jest.runAllTimers()
 
-  expect([target.selectionStart, target.selectionEnd]).toEqual([0, target.value.length])
+  expect([target.selectionStart, target.selectionEnd]).toStrictEqual([0, target.value.length])
 })

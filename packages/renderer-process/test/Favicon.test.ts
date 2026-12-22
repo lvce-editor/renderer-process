@@ -21,10 +21,10 @@ test('updates one override and restores the original deployment icon', () => {
   expect(document.head.querySelectorAll('link')).toHaveLength(2)
   expect(document.head.querySelector('link[rel=icon]')!.getAttribute('href')).toBe('https://trello.com/icon-two.png')
   Favicon.set('')
-  expect([...document.head.children]).toEqual([original])
+  expect([...document.head.children]).toStrictEqual([original])
   expect(original.getAttribute('href')).toBe('/chat-view-2/favicon.ico')
   Favicon.set('')
-  expect([...document.head.children]).toEqual([original])
+  expect([...document.head.children]).toStrictEqual([original])
 })
 
 test.each(['javascript:alert(1)', 'data:text/html,test', 'ftp://trello.com/icon.png', 'invalid'])(

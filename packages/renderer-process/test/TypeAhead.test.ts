@@ -44,7 +44,7 @@ test('keeps text typed while a dialog closes out of the previously focused input
   await flushMicrotasks()
   expect($CommitMessage.value).toBe('update dependencies')
   expect($BranchName.value).toBe('feature/up1')
-  expect(inputEvents).toEqual(['feature/up1'])
+  expect(inputEvents).toStrictEqual(['feature/up1'])
   expect(document.activeElement).toBe($BranchName)
   expect(document.querySelector('.TypeAheadSink')).toBeNull()
 })

@@ -19,7 +19,7 @@ test('hydrate stores the direct worker rpc', async () => {
   }
   mockLaunchDragAndDropWorker.mockResolvedValue({ ok: true, value: rpc })
 
-  await expect(DragAndDropWorker.hydrate()).resolves.toEqual({ ok: true, value: undefined })
+  await expect(DragAndDropWorker.hydrate()).resolves.toStrictEqual({ ok: true, value: undefined })
   expect(DragAndDropWorker.state.rpc).toBe(rpc)
 })
 
@@ -28,7 +28,7 @@ test('hydrate clears the rpc when launch fails', async () => {
   DragAndDropWorker.state.rpc = { invokeAndTransfer: jest.fn() } as any
   mockLaunchDragAndDropWorker.mockResolvedValue({ error, ok: false })
 
-  await expect(DragAndDropWorker.hydrate()).resolves.toEqual({ error, ok: false })
+  await expect(DragAndDropWorker.hydrate()).resolves.toStrictEqual({ error, ok: false })
   expect(DragAndDropWorker.state.rpc).toBeUndefined()
 })
 

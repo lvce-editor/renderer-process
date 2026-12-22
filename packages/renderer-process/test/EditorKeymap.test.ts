@@ -145,12 +145,12 @@ test('a cursor command finishes before native typing after a mode transition', a
   await Promise.resolve()
   await Promise.resolve()
   try {
-    expect(events).toEqual(['move'])
+    expect(events).toStrictEqual(['move'])
   } finally {
     movement.resolve()
     await input
   }
-  expect(events).toEqual(['move', 'type'])
+  expect(events).toStrictEqual(['move', 'type'])
 })
 
 test('normal mode blocks direct paste, cut and composition callbacks before they reach the editor', () => {

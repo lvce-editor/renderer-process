@@ -329,7 +329,7 @@ test('executeCommands removes an adopted stylesheet', () => {
     ['Css.removeCssStyleSheet', 'Css-Explorer'],
   ])
 
-  expect(document.adoptedStyleSheets).toEqual([])
+  expect(document.adoptedStyleSheets).toStrictEqual([])
 })
 
 test('createFunctionalRoot registers and dispose removes its direct worker route', () => {
@@ -423,7 +423,7 @@ test('a single tree Add patch appends suggestions without replacing the browser 
   expect(browser.querySelector('input')).toBe(input)
   expect(document.activeElement).toBe(input)
   expect(input.value).toBe('example')
-  expect([input.selectionStart, input.selectionEnd]).toEqual([2, 5])
+  expect([input.selectionStart, input.selectionEnd]).toStrictEqual([2, 5])
   expect(browser.lastElementChild!.className).toBe('SimpleBrowserSuggestions')
   Viewlet.dispose(910)
 })
@@ -440,7 +440,7 @@ test('restores the original tree before applying incremental patches after struc
   const original = createComponentDomFixture(901)
   Viewlet.setComponentDom(901, editedComponentDom)
   expect(document.body.firstElementChild!.className).toBe('Edited')
-  expect(Viewlet.getComponentDom(901)).toEqual(editedComponentDom)
+  expect(Viewlet.getComponentDom(901)).toStrictEqual(editedComponentDom)
   expect(ComponentUid.get(document.body.firstElementChild)).toBe(901)
   expect(original.textContent).toBe('Original text')
 
@@ -695,16 +695,16 @@ test('delayed selection preserves newer input while matching and unconditional r
   const input = document.querySelector<HTMLInputElement>('[name="address"]')!
   input.value = 'https://example.com'
   Viewlet.setSelectionByName(901, 'address', 0, 19, input.value)
-  expect([input.selectionStart, input.selectionEnd]).toEqual([0, 19])
+  expect([input.selectionStart, input.selectionEnd]).toStrictEqual([0, 19])
   input.setRangeText('k', 0, 19, 'end')
   Viewlet.setSelectionByName(901, 'address', 0, 19, 'https://example.com')
   expect(input.value).toBe('k')
-  expect([input.selectionStart, input.selectionEnd]).toEqual([1, 1])
+  expect([input.selectionStart, input.selectionEnd]).toStrictEqual([1, 1])
   Viewlet.setSelectionByName(901, 'address', 0, 1)
-  expect([input.selectionStart, input.selectionEnd]).toEqual([0, 1])
+  expect([input.selectionStart, input.selectionEnd]).toStrictEqual([0, 1])
   input.value = ''
   Viewlet.setSelectionByName(901, 'address', 0, 0, '')
-  expect([input.selectionStart, input.selectionEnd]).toEqual([0, 0])
+  expect([input.selectionStart, input.selectionEnd]).toStrictEqual([0, 0])
   Viewlet.executeCommands([['Viewlet.dispose', 901]])
 })
 
@@ -723,7 +723,7 @@ test('a newer input focus cancels focus queued while a viewlet was detached', ()
   input.setSelectionRange(1, 1)
   Viewlet.executeCommands([['Viewlet.setTreePatches', 'DetachedBrowserFocus', [{ key: 'title', type: 3, value: 'updated' }]]])
   expect(document.activeElement).toBe(input)
-  expect([input.selectionStart, input.selectionEnd]).toEqual([1, 1])
+  expect([input.selectionStart, input.selectionEnd]).toStrictEqual([1, 1])
 })
 
 test('disposing or replacing a root prevents queued patches from reaching the new root', () => {
