@@ -42,3 +42,40 @@ test('a queued Explorer render preserves a newer address-bar focus choice', asyn
     await browser.close()
   }
 })
+
+test('a queued quick input takes focus when the window becomes active again before it commits', async () => {
+  const result = await build({
+    bundle: true,
+    entryPoints: [fileURLToPath(new URL('../../renderer-process/src/parts/Viewlet/Viewlet.ts', import.meta.url))],
+    external: ['node:*', 'electron', 'ws'],
+    format: 'iife',
+    globalName: 'Viewlet',
+    write: false,
+  })
+  const browser = await chromium.launch({ headless: true })
+  try {
+    const page = await browser.newPage()
+    await page.addScriptTag({ content: result.outputFiles[0].text })
+    await page.evaluate(() => {
+      const { FocusEvent, Viewlet: viewlet } = globalThis as any
+      const message = document.createElement('input')
+      message.name = 'message'
+      document.body.append(message)
+      message.focus()
+      viewlet.createFunctionalRoot('QuickPick', 902, true)
+      viewlet.executeCommands([['Viewlet.appendToBody', 902]])
+      const input = document.createElement('input')
+      input.name = 'branch'
+      document.body.lastElementChild!.append(input)
+      const transaction = viewlet.queueCommands(902, [['Viewlet.focusElementByName', 902, 'branch']])
+      // Browsers repeat focusin for the active element when a native dialog closes.
+      message.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+      viewlet.commitPending(902, transaction)
+    })
+    await page.keyboard.type('feature/a')
+    assert.equal(await page.locator('[name="branch"]').inputValue(), 'feature/a')
+    assert.equal(await page.locator('[name="message"]').inputValue(), '')
+  } finally {
+    await browser.close()
+  }
+})
