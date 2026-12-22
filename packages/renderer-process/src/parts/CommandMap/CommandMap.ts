@@ -40,6 +40,7 @@ import * as Transferrable from '../Transferrable/Transferrable.ts'
 import * as TypeAhead from '../TypeAhead/TypeAhead.ts'
 import * as Viewlet from '../Viewlet/Viewlet.ts'
 import * as WebStorage from '../WebStorage/WebStorage.ts'
+import * as WebStorageChanges from '../WebStorageChanges/WebStorageChanges.ts'
 import * as Window from '../Window/Window.ts'
 import * as Favicon from '../Favicon/Favicon.ts'
 import * as WindowTitle from '../WindowTitle/WindowTitle.ts'
@@ -188,6 +189,8 @@ export const commandMap = {
   'WebStorage.clear': WebStorage.clear,
   'WebStorage.getAll': WebStorage.getAll,
   'WebStorage.getItem': WebStorage.getItem,
+  'WebStorage.getItems': WebStorage.getItems,
+  'WebStorage.observeChanges': WebStorageChanges.observeChanges,
   'WebStorage.setItem': WebStorage.setItem,
   'WebStorage.setJsonObjects': WebStorage.setJsonObjects,
   'WebView.appendOnly': WebView.appendOnly,
