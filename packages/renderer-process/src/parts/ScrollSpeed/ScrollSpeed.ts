@@ -2,16 +2,20 @@ interface Listener {
   readonly params?: readonly unknown[]
 }
 
+type WheelCommandMap = ReadonlyMap<unknown, readonly number[]>
+
 interface WheelCommands {
-  readonly commands: ReadonlyMap<unknown, readonly number[]>
+  readonly commands: WheelCommandMap
   speed: number
 }
 
 const views = new Map<number, WheelCommands>()
 
+const sets = new Map<number | string, WheelCommandMap>()
+
 const normalize = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) && value >= 1 && value <= 10 ? value : 1)
 
-export const register = (uid: number, listeners: readonly Listener[], speed: unknown = 1): void => {
+const getCommands = (listeners: readonly Listener[]): WheelCommandMap => {
   const commands = new Map<unknown, readonly number[]>()
   for (const { params = [] } of listeners) {
     const indices: number[] = []
@@ -20,8 +24,24 @@ export const register = (uid: number, listeners: readonly Listener[], speed: unk
     }
     if (indices.length > 0) commands.set(params[0], indices)
   }
+  return commands
+}
+
+const setCommands = (uid: number, commands: WheelCommandMap | undefined, speed: unknown): void => {
   views.delete(uid)
-  if (commands.size > 0) views.set(uid, { commands, speed: normalize(speed) })
+  if (commands && commands.size > 0) views.set(uid, { commands, speed: normalize(speed) })
+}
+
+export const register = (uid: number, listeners: readonly Listener[], speed: unknown = 1): void => {
+  setCommands(uid, getCommands(listeners), speed)
+}
+
+export const registerSet = (key: number | string, listeners: readonly Listener[]): void => {
+  sets.set(key, getCommands(listeners))
+}
+
+export const setSet = (uid: number, key: number | string, speed: unknown = 1): void => {
+  setCommands(uid, sets.get(key), speed)
 }
 
 export const set = (uid: number, speed: unknown): void => {

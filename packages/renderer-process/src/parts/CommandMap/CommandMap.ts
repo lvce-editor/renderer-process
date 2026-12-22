@@ -170,6 +170,7 @@ export const commandMap = {
   'Viewlet.queueCommands': Viewlet.queueCommands,
   'Viewlet.refresh': Viewlet.refresh,
   'Viewlet.registerEventListeners': Viewlet.registerEventListeners,
+  'Viewlet.registerEventListenerSet': Viewlet.registerEventListenerSet,
   'Viewlet.removeKeyBindings': Viewlet.removeKeyBindings,
   'Viewlet.scrollSelectorBy': Viewlet.scrollSelectorBy,
   'Viewlet.scrollSelectorIntoView': Viewlet.scrollSelectorIntoView,
