@@ -781,3 +781,142 @@ test('disposing or replacing a root prevents queued patches from reaching the ne
   expect(document.body.textContent).not.toContain('old')
   Viewlet.dispose(uid)
 })
+
+const textDom = (text: string): readonly any[] => [
+  { childCount: 1, className: `Direct${text}`, type: VirtualDomElements.Div },
+  { childCount: 0, text, type: VirtualDomElements.Text },
+]
+
+const mountDirectView = (uid: number, text: string): void => {
+  Viewlet.executeCommands([
+    ['Viewlet.createFunctionalRoot', 'TestDirectRender', uid, true],
+    ['Viewlet.setDom2', uid, textDom(text)],
+    ['Viewlet.appendToBody', uid],
+  ])
+}
+
+const queueDom = (uid: number, text: string, applyIfMounted?: boolean): number => {
+  return Viewlet.queueCommands(uid, [['Viewlet.setDom2', uid, textDom(text)]], applyIfMounted)
+}
+
+test('queueCommands applies an update of a mounted view without a commit', () => {
+  const uid = 9811
+  mountDirectView(uid, 'Before')
+
+  expect(queueDom(uid, 'After', true)).toBe(0)
+
+  expect(document.querySelector('.DirectBefore')).toBeNull()
+  expect(document.querySelector('.DirectAfter')?.textContent).toBe('After')
+  Viewlet.dispose(uid)
+})
+
+test('queueCommands waits for a commit when applyIfMounted is not set', () => {
+  const uid = 9812
+  mountDirectView(uid, 'Before')
+
+  const transactionId = queueDom(uid, 'After')
+
+  expect(transactionId).toBeGreaterThan(0)
+  expect(document.querySelector('.DirectAfter')).toBeNull()
+  Viewlet.commitPending(uid, transactionId)
+  expect(document.querySelector('.DirectAfter')).not.toBeNull()
+  Viewlet.dispose(uid)
+})
+
+test('queueCommands applies a direct update after all earlier uncommitted batches', () => {
+  const uid = 9813
+  mountDirectView(uid, 'Initial')
+  const first = queueDom(uid, 'First')
+  const second = queueDom(uid, 'Second')
+
+  expect(queueDom(uid, 'Third', true)).toBe(0)
+
+  expect(document.querySelector('.DirectInitial')).not.toBeNull()
+  Viewlet.commitPending(uid, first)
+  expect(document.querySelector('.DirectFirst')).not.toBeNull()
+  Viewlet.commitPending(uid, second)
+  expect(document.querySelector('.DirectThird')).not.toBeNull()
+  expect(queueDom(uid, 'Fourth', true)).toBe(0)
+  expect(document.querySelector('.DirectFourth')).not.toBeNull()
+  Viewlet.dispose(uid)
+})
+
+test('queueCommands is not delayed by an uncommitted batch of another view', () => {
+  const uid = 9814
+  const otherUid = 9815
+  mountDirectView(uid, 'Initial')
+  mountDirectView(otherUid, 'Other')
+  const other = queueDom(otherUid, 'OtherLater')
+
+  expect(queueDom(uid, 'Updated', true)).toBe(0)
+
+  expect(document.querySelector('.DirectUpdated')).not.toBeNull()
+  expect(document.querySelector('.DirectOther')).not.toBeNull()
+  Viewlet.commitPending(otherUid, other)
+  expect(document.querySelector('.DirectOtherLater')).not.toBeNull()
+  Viewlet.dispose(uid)
+  Viewlet.dispose(otherUid)
+})
+
+test('queueCommands requires a commit when the view does not exist or is not attached', () => {
+  const uid = 9816
+  const missing = queueDom(uid, 'Missing', true)
+  expect(missing).toBeGreaterThan(0)
+  Viewlet.createFunctionalRoot('TestDirectRender', uid, true)
+  Viewlet.commitPending(uid, missing)
+
+  const detached = queueDom(uid, 'Detached', true)
+  expect(detached).toBeGreaterThan(0)
+
+  Viewlet.executeCommands([
+    ['Viewlet.commitPending', uid, detached],
+    ['Viewlet.appendToBody', uid],
+  ])
+  expect(document.querySelector('.DirectDetached')).not.toBeNull()
+  Viewlet.dispose(uid)
+})
+
+test('queueCommands discards a waiting direct update when its view is disposed or recreated', () => {
+  const uid = 9817
+  mountDirectView(uid, 'Initial')
+  const disposed = queueDom(uid, 'DisposedFirst')
+  queueDom(uid, 'DisposedSecond', true)
+  Viewlet.dispose(uid)
+  mountDirectView(uid, 'Recreated')
+  Viewlet.commitPending(uid, disposed)
+  expect(document.querySelector('.DirectRecreated')).not.toBeNull()
+
+  const replaced = queueDom(uid, 'ReplacedFirst')
+  queueDom(uid, 'ReplacedSecond', true)
+  mountDirectView(uid, 'RecreatedAgain')
+  Viewlet.commitPending(uid, replaced)
+  expect(document.querySelector('.DirectRecreatedAgain')).not.toBeNull()
+
+  expect(queueDom(uid, 'Current', true)).toBe(0)
+  expect(document.querySelector('.DirectCurrent')).not.toBeNull()
+  Viewlet.dispose(uid)
+})
+
+test('queueCommands ignores stale focus of a direct update that waited for an earlier batch', () => {
+  const uid = 9818
+  mountDirectView(uid, 'Initial')
+  const input = document.createElement('input')
+  document.body.append(input)
+  const first = queueDom(uid, 'First')
+  Viewlet.queueCommands(
+    uid,
+    [
+      ['Viewlet.setBounds', uid, 0, 0, 123, 100],
+      ['Viewlet.focusSelector', uid, '.DirectFirst'],
+    ],
+    true,
+  )
+  input.focus()
+
+  Viewlet.commitPending(uid, first)
+
+  expect(document.activeElement).toBe(input)
+  expect(document.querySelector<HTMLElement>('.DirectFirst')?.style.width).toBe('123px')
+  input.remove()
+  Viewlet.dispose(uid)
+})

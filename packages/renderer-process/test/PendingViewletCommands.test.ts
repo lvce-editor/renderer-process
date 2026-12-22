@@ -86,3 +86,42 @@ test('repeated disposal and commits do not retain or reapply patches', () => {
   expect(PendingViewletCommands.take(1, transaction)).toStrictEqual([])
   expect(PendingViewletCommands.take(1, transaction)).toStrictEqual([])
 })
+
+test('takes a batch without its own commit after the earlier batches', () => {
+  const first = PendingViewletCommands.queue(1, [['Viewlet.setPatches', 1, ['first']]])
+  const second = PendingViewletCommands.queue(1, [['Viewlet.setPatches', 1, ['second']]])
+  PendingViewletCommands.queueCommitted(1, [['Viewlet.setPatches', 1, ['third']]])
+
+  expect(PendingViewletCommands.take(1, first)).toStrictEqual([['Viewlet.setPatches', 1, ['first']]])
+  expect(PendingViewletCommands.hasPending(1)).toBe(true)
+  expect(PendingViewletCommands.take(1, second)).toStrictEqual([
+    ['Viewlet.setPatches', 1, ['second']],
+    ['Viewlet.setPatches', 1, ['third']],
+  ])
+  expect(PendingViewletCommands.hasPending(1)).toBe(false)
+})
+
+test('filters stale focus of a batch without its own commit', () => {
+  const first = PendingViewletCommands.queue(1, [], 1)
+  PendingViewletCommands.queueCommitted(
+    1,
+    [
+      ['Viewlet.focusSelector', 1, '.ListItems'],
+      ['Viewlet.setCss', 1, '.ListItems {}'],
+    ],
+    1,
+  )
+
+  expect(PendingViewletCommands.take(1, first, 2)).toStrictEqual([['Viewlet.setCss', 1, '.ListItems {}']])
+})
+
+test('hasPending is independent for each view', () => {
+  PendingViewletCommands.queue(1, [])
+
+  expect(PendingViewletCommands.hasPending(1)).toBe(true)
+  expect(PendingViewletCommands.hasPending(2)).toBe(false)
+
+  PendingViewletCommands.dispose(1)
+
+  expect(PendingViewletCommands.hasPending(1)).toBe(false)
+})
