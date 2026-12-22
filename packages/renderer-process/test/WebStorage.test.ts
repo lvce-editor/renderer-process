@@ -37,3 +37,20 @@ test('clear', () => {
   WebStorage.clear(WebStorageType.LocalStorage)
   expect(WebStorage.getItem(WebStorageType.LocalStorage, 'a')).toBeUndefined()
 })
+
+test('getItems - returns values in key order through command map', () => {
+  window.localStorage.clear()
+  window.localStorage.setItem('a', '1')
+  window.localStorage.setItem('b', '{')
+  expect(commandMap['WebStorage.getItems'](WebStorageType.LocalStorage, ['b', 'missing', 'a'])).toStrictEqual(['{', undefined, '1'])
+})
+
+test('getItems - sessionStorage', () => {
+  window.localStorage.clear()
+  window.sessionStorage.setItem('a', '2')
+  expect(WebStorage.getItems(WebStorageType.SessionStorage, ['a'])).toStrictEqual(['2'])
+})
+
+test('getItems - no keys', () => {
+  expect(WebStorage.getItems(WebStorageType.LocalStorage, [])).toStrictEqual([])
+})

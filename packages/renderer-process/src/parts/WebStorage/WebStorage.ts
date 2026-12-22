@@ -10,6 +10,11 @@ export const getItem = (storageType, key) => {
   return storage.getItem(key) || undefined
 }
 
+export const getItems = (storageType: number, keys: readonly string[]): readonly (string | undefined)[] => {
+  const storage = GetStorage.getStorage(storageType)
+  return keys.map((key) => storage.getItem(key) || undefined)
+}
+
 export const setItem = (storageType, key, value) => {
   const storage = GetStorage.getStorage(storageType)
   storage.setItem(key, value)
