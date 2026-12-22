@@ -551,7 +551,7 @@ export const dispose = (id) => {
     Assert.number(id)
     restoreComponentDom(id)
     OutsideEventListeners.dispose(id)
-    ScrollSpeed.dispose(id)
+    RegisterEventListeners.disposeEventListeners(id)
     DirectViewRpcRegistry.unregisterView(id)
     PendingViewletCommands.dispose(id)
     const instance = getViewletInstance(id)
@@ -849,6 +849,7 @@ const commandHandlers = {
   'Viewlet.move': move,
   'Viewlet.patchCss': patchCssStyleSheet,
   'Viewlet.registerEventListeners': RegisterEventListeners.registerEventListeners,
+  'Viewlet.registerEventListenerSet': RegisterEventListeners.registerEventListenerSet,
   'Viewlet.registerOutsideEventListeners': OutsideEventListeners.register,
   'Viewlet.removeKeyBindings': removeKeyBindings,
   'Viewlet.renderCanvas': renderCanvas,
@@ -863,6 +864,7 @@ const commandHandlers = {
   'Viewlet.setDom': setDom,
   'Viewlet.setDom2': setDom2,
   'Viewlet.setDragData': setDragData,
+  'Viewlet.setEventListenerSet': RegisterEventListeners.setEventListenerSet,
   'Viewlet.setInputValues': setInputValues,
   'Viewlet.setPatches': setPatches,
   'Viewlet.setProperty': setProperty,
