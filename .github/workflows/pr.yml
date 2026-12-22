@@ -5,6 +5,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   pr:
     # Keep the check names required by main branch protection (see .github/repository-config.yml).
