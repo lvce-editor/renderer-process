@@ -8,13 +8,20 @@ export const restoreDelay = 500
 interface State {
   $Previous: HTMLElement | undefined
   $Sink: HTMLInputElement | undefined
+  restoring: boolean
   timeout: ReturnType<typeof setTimeout> | undefined
 }
 
 const state: State = {
   $Previous: undefined,
   $Sink: undefined,
+  restoring: false,
   timeout: undefined,
+}
+
+// Returning focus to the previous element is a fallback, not a newer focus choice.
+export const isRestoring = (): boolean => {
+  return state.restoring
 }
 
 const isEditable = ($Element: Element | null): $Element is HTMLInputElement | HTMLTextAreaElement => {
@@ -127,7 +134,12 @@ export const end = (): void => {
     // Nothing else took focus: return focus and the buffered text to the original element.
     document.removeEventListener('focusin', handleFocusIn, true)
     if ($Previous?.isConnected) {
-      $Previous.focus({ preventScroll: true })
+      state.restoring = true
+      try {
+        $Previous.focus({ preventScroll: true })
+      } finally {
+        state.restoring = false
+      }
     } else {
       $Sink.blur()
     }

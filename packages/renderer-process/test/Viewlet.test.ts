@@ -6,6 +6,7 @@ import { VirtualDomElements } from '@lvce-editor/virtual-dom'
 import * as ComponentUid from '../src/parts/ComponentUid/ComponentUid.ts'
 import * as DirectViewRpcRegistry from '../src/parts/DirectViewRpcRegistry/DirectViewRpcRegistry.ts'
 import * as Layout from '../src/parts/Layout/Layout.ts'
+import * as TypeAhead from '../src/parts/TypeAhead/TypeAhead.ts'
 import * as Viewlet from '../src/parts/Viewlet/Viewlet.ts'
 import * as ViewletState from '../src/parts/ViewletState/ViewletState.ts'
 
@@ -677,6 +678,45 @@ test('queued focus still runs when focus ownership has not changed', () => {
   const transaction = Viewlet.queueCommands(902, [['Viewlet.focusSelector', 902, '.QueuedExplorerCurrent']])
   Viewlet.commitPending(902, transaction)
   expect(document.activeElement).toBe(explorer)
+})
+
+const createQueuedQuickInput = (uid: number): { readonly input: HTMLInputElement; readonly previous: HTMLInputElement } => {
+  const previous = document.createElement('input')
+  const $Viewlet = document.createElement('div')
+  const input = document.createElement('input')
+  input.name = 'QuickPickInput'
+  $Viewlet.append(input)
+  document.body.append(previous, $Viewlet)
+  ViewletState.state.modules.QueuedQuickInput = { create: () => ({ $Viewlet }) }
+  Viewlet.create('QueuedQuickInput', uid)
+  return { input, previous }
+}
+
+test('queued focus still runs when the window regains focus on the already focused element', () => {
+  const { input, previous } = createQueuedQuickInput(903)
+  previous.focus()
+  const transaction = Viewlet.queueCommands(903, [['Viewlet.focusElementByName', 903, 'QuickPickInput']])
+  // The browser dispatches this when a native dialog closes and the window becomes active again.
+  previous.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+  Viewlet.commitPending(903, transaction)
+  expect(document.activeElement).toBe(input)
+})
+
+test('queued focus still runs when focus is returned to the element used before a dialog', () => {
+  jest.useFakeTimers()
+  try {
+    const { input, previous } = createQueuedQuickInput(904)
+    previous.focus()
+    TypeAhead.begin()
+    TypeAhead.end()
+    const transaction = Viewlet.queueCommands(904, [['Viewlet.focusElementByName', 904, 'QuickPickInput']])
+    jest.advanceTimersByTime(TypeAhead.restoreDelay)
+    expect(document.activeElement).toBe(previous)
+    Viewlet.commitPending(904, transaction)
+    expect(document.activeElement).toBe(input)
+  } finally {
+    jest.useRealTimers()
+  }
 })
 
 test('delayed selection preserves newer input while matching and unconditional requests still apply', () => {

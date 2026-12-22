@@ -18,6 +18,7 @@ import * as Promises from '../Promises/Promises.ts'
 import * as RememberFocus from '../RememberFocus/RememberFocus.ts'
 import * as RenderCanvas from '../RenderCanvas/RenderCanvas.ts'
 import * as SetBounds from '../SetBounds/SetBounds.ts'
+import * as TypeAhead from '../TypeAhead/TypeAhead.ts'
 import { VError } from '../VError/VError.ts'
 import * as ViewletModule from '../ViewletModule/ViewletModule.ts'
 import { state } from '../ViewletState/ViewletState.ts'
@@ -526,13 +527,35 @@ export const sendMultiple = (commands) => {
   executeCommands(commands)
 }
 
-const queuedFocus = { listening: false, version: 0 }
+const queuedFocus: { $Last: WeakRef<Element> | undefined; listening: boolean; version: number } = {
+  $Last: undefined,
+  listening: false,
+  version: 0,
+}
+
+const setLastFocused = ($Element: Element | null): void => {
+  queuedFocus.$Last = $Element ? new WeakRef($Element) : undefined
+}
+
+const handleQueuedFocusIn = (event: FocusEvent): void => {
+  // When the window regains focus, for example after a native dialog closes, the browser
+  // focuses the already active element again. That is not a newer focus choice.
+  const $Target = event.target as Element
+  if (queuedFocus.$Last?.deref() === $Target) {
+    return
+  }
+  setLastFocused($Target)
+  if (!TypeAhead.isRestoring()) {
+    queuedFocus.version++
+  }
+}
 
 const getFocusVersion = (): number => {
   if (!queuedFocus.listening) {
     // One observer for this document's lifetime, without retaining focused elements.
-    document.addEventListener('focusin', () => queuedFocus.version++, { capture: true })
+    document.addEventListener('focusin', handleQueuedFocusIn, { capture: true })
     queuedFocus.listening = true
+    setLastFocused(document.activeElement)
   }
   return queuedFocus.version
 }
