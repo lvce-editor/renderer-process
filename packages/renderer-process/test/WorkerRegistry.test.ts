@@ -72,9 +72,9 @@ test('worker metadata includes a unique runtime name and is removed on disposal'
   const second = { name: secondMetadata.runtimeName, terminate: jest.fn() }
   WorkerRegistry.track(first, { startedIn: WorkerRegistry.getGeneration(), trackedWorker: firstMetadata })
   WorkerRegistry.track(second, { startedIn: WorkerRegistry.getGeneration(), trackedWorker: secondMetadata })
-  expect(WorkerRegistry.getWorkers()).toEqual([firstMetadata, secondMetadata])
+  expect(WorkerRegistry.getWorkers()).toStrictEqual([firstMetadata, secondMetadata])
   WorkerRegistry.remove(first)
-  expect(WorkerRegistry.getWorkers()).toEqual([secondMetadata])
+  expect(WorkerRegistry.getWorkers()).toStrictEqual([secondMetadata])
 })
 
 test('tracked workers retain their renderer and extension management parents', () => {

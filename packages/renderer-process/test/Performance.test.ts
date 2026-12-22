@@ -14,7 +14,7 @@ test('getMemory - performance.memory is available', () => {
     totalJSHeapSize: 30,
     usedJSHeapSize: 40,
   }
-  expect(Performance.getMemory()).toEqual({
+  expect(Performance.getMemory()).toStrictEqual({
     jsHeapSizeLimit: 20,
     totalJSHeapSize: 30,
     usedJSHeapSize: 40,
@@ -71,7 +71,7 @@ test('measureUserAgentSpecificMemory - performance.measureUserAgentSpecificMemor
       bytes: 7_089_396,
     }
   })
-  expect(await Performance.measureUserAgentSpecificMemory()).toEqual({
+  expect(await Performance.measureUserAgentSpecificMemory()).toStrictEqual({
     breakdown: [
       {
         attribution: [],

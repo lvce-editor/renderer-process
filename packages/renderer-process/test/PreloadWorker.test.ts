@@ -28,7 +28,7 @@ test('uses runtime URL override and makes the port available before startup comp
     expect.objectContaining({ name: 'File System Worker', parentName: 'Renderer Worker', port: port1, url: '/custom-fs.js' }),
   )
   ready.resolve()
-  await expect(pending).resolves.toEqual({ ok: true, value: undefined })
+  await expect(pending).resolves.toStrictEqual({ ok: true, value: undefined })
 })
 
 test('uses the development package URL and closes unclaimed ports on hot reload', async () => {
@@ -53,7 +53,7 @@ test('startup failure removes the cached port and closes both ends', async () =>
   create.mockRejectedValue(error)
   await expect(
     PreloadWorker.preloadWorker('File System Worker', 'file-system-worker', 'fileSystemWorkerMain.js', 'develop.fileSystemWorkerPath'),
-  ).resolves.toEqual({ error, ok: false })
+  ).resolves.toStrictEqual({ error, ok: false })
   expect(IpcStates.has('File System Worker')).toBeFalsy()
   expect(port1.close).toHaveBeenCalledTimes(1)
   expect(port2.close).toHaveBeenCalledTimes(1)

@@ -146,7 +146,7 @@ const { KeyCode, KeyModifier } = await import('@lvce-editor/constants')
 test('create', () => {
   const state = ViewletTerminal2.create()
   expect(state.$Viewlet.className).toBe('Viewlet Terminal XtermTerminal')
-  expect(state.pendingData).toEqual([])
+  expect(state.pendingData).toStrictEqual([])
   expect(state.pendingFocus).toBe(false)
   expect(state.terminal).toBeUndefined()
 })
@@ -169,9 +169,9 @@ test('setTerminal disables cursor blinking by default', async () => {
       background: 'rgba(0, 0, 0, 0)',
     },
   })
-  expect(terminal.addons).toEqual([fitAddon, expect.any(MockWebLinksAddon)])
+  expect(terminal.addons).toStrictEqual([fitAddon, expect.any(MockWebLinksAddon)])
   expect(fitAddon.fitCalls).toBe(1)
-  expect(resizeObserver.observed).toEqual([state.$Viewlet])
+  expect(resizeObserver.observed).toStrictEqual([state.$Viewlet])
 })
 
 test('setTerminal enables cursor blinking when requested', async () => {
@@ -210,7 +210,7 @@ test('setTerminal falls back to the workbench foreground when terminal colors ar
 
   const state = ViewletTerminal2.create()
   await ViewletTerminal2.setTerminal(state, 103)
-  expect(terminalInstances[0].options.theme).toEqual({
+  expect(terminalInstances[0].options.theme).toStrictEqual({
     background: 'rgba(0, 0, 0, 0)',
     foreground: '#654321',
   })
@@ -236,7 +236,7 @@ test('theme changes update a mounted terminal and disposal removes the listener'
   ViewletTerminal2.dispose(state)
   terminal.options.theme = { foreground: 'unchanged' }
   window.dispatchEvent(new Event('color-theme-changed'))
-  expect(terminal.options.theme).toEqual({ foreground: 'unchanged' })
+  expect(terminal.options.theme).toStrictEqual({ foreground: 'unchanged' })
   style.remove()
 })
 
@@ -310,8 +310,8 @@ test('buffers pty output until xterm is mounted', async () => {
   ViewletTerminal2.write(state, second)
 
   await ViewletTerminal2.setTerminal(state, 4)
-  expect(terminalInstances[0].written).toEqual([first, second])
-  expect(state.pendingData).toEqual([])
+  expect(terminalInstances[0].written).toStrictEqual([first, second])
+  expect(state.pendingData).toStrictEqual([])
 })
 
 test('writes pty output to a mounted xterm', async () => {
@@ -319,7 +319,7 @@ test('writes pty output to a mounted xterm', async () => {
   await ViewletTerminal2.setTerminal(state, 5)
   const data = new Uint8Array([97, 98, 99])
   ViewletTerminal2.write(state, data)
-  expect(terminalInstances[0].written).toEqual([data])
+  expect(terminalInstances[0].written).toStrictEqual([data])
 })
 
 test('attachEvents focuses terminal on mousedown', async () => {
@@ -387,7 +387,7 @@ test('restore writes the snapshot at its original size before fitting and live d
   ViewletTerminal2.write(state, 'live')
   expect(terminal.reset).toHaveBeenCalledTimes(1)
   expect(terminal.resize).toHaveBeenCalledWith(120, 40)
-  expect(terminal.written).toEqual(['screen', 'live'])
+  expect(terminal.written).toStrictEqual(['screen', 'live'])
   expect(fit.fitCalls).toBe(before + 1)
   expect(state.restoring).toBe(false)
   ViewletTerminal2.dispose(state)
@@ -398,8 +398,8 @@ test('restore before mount preserves its order relative to live output', async (
   ViewletTerminal2.restore(state, { columns: 100, data: 'snapshot', rows: 30 })
   ViewletTerminal2.write(state, 'live')
   await ViewletTerminal2.setTerminal(state, 92)
-  expect(terminalInstances.at(-1)!.written).toEqual(['snapshot', 'live'])
-  expect(state.pendingData).toEqual([])
+  expect(terminalInstances.at(-1)!.written).toStrictEqual(['snapshot', 'live'])
+  expect(state.pendingData).toStrictEqual([])
   ViewletTerminal2.dispose(state)
 })
 

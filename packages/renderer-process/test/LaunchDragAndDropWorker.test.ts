@@ -23,7 +23,7 @@ test('launches the drag and drop worker from the renderer process', async () => 
   mockCreateWorker.mockResolvedValue({})
   mockCreateRpc.mockResolvedValue(rpc)
 
-  await expect(launchDragAndDropWorker()).resolves.toEqual({ ok: true, value: rpc })
+  await expect(launchDragAndDropWorker()).resolves.toStrictEqual({ ok: true, value: rpc })
   expect(mockCreateWorker).toHaveBeenCalledWith({
     commandMap: {},
     name: expect.stringMatching(/^\[worker-\d+\] Drag And Drop Worker$/),
@@ -40,6 +40,6 @@ test('returns an error when launching the worker fails', async () => {
   const error = new Error('Worker Launch Error')
   mockCreateWorker.mockRejectedValue(error)
 
-  await expect(launchDragAndDropWorker()).resolves.toEqual({ error, ok: false })
+  await expect(launchDragAndDropWorker()).resolves.toStrictEqual({ error, ok: false })
   expect(mockCreateRpc).not.toHaveBeenCalled()
 })

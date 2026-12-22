@@ -6,7 +6,7 @@ import { setViewletInstance } from '../src/parts/ViewletInstances/ViewletInstanc
 import { getMenuViewport } from '../src/parts/MenuViewport/MenuViewport.ts'
 
 test('uses the browser viewport for menus without a view owner', () => {
-  expect(getMenuViewport()).toEqual({ height: window.innerHeight, width: window.innerWidth, x: 0, y: 0 })
+  expect(getMenuViewport()).toStrictEqual({ height: window.innerHeight, width: window.innerWidth, x: 0, y: 0 })
 })
 
 test('reads the owning workbench on every invocation, including after resize and page offsets', () => {
@@ -20,9 +20,9 @@ test('reads the owning workbench on every invocation, including after resize and
   let bounds = { height: 500, width: 600, x: 700, y: 80 }
   preview.getBoundingClientRect = () => bounds as DOMRect
   try {
-    expect(getMenuViewport(902)).toEqual(bounds)
+    expect(getMenuViewport(902)).toStrictEqual(bounds)
     bounds = { height: 460, width: 400, x: 900, y: 120 }
-    expect(getMenuViewport(902)).toEqual(bounds)
+    expect(getMenuViewport(902)).toStrictEqual(bounds)
   } finally {
     source.remove()
     preview.remove()

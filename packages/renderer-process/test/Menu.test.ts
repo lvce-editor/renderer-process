@@ -92,7 +92,7 @@ test.skip('showControlled', () => {
     y: 0,
   })
   expect(Menu.state.$$Menus).toHaveLength(1)
-  expect(getSimpleList(Menu.state.$$Menus[0])).toEqual(['item 1', '', 'item 2', 'item 3'])
+  expect(getSimpleList(Menu.state.$$Menus[0])).toStrictEqual(['item 1', '', 'item 2', 'item 3'])
 })
 
 test.skip('focus', () => {
@@ -549,7 +549,7 @@ test.skip('hideSubMenu - removes backdrop when closing last menu', () => {
 
   Menu.hideSubmenu(0)
 
-  expect(Menu.state.$$Menus).toEqual([])
+  expect(Menu.state.$$Menus).toStrictEqual([])
   expect(Menu.state.$BackDrop).toBeUndefined()
   expect(document.querySelector('.Menu')).toBeNull()
   expect(document.querySelector('.BackDrop')).toBeNull()

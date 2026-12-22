@@ -70,7 +70,7 @@ test.each([
     shiftKey: false,
   })
 
-  expect(data).toEqual([expectedData])
+  expect(data).toStrictEqual([expectedData])
   expect(textArea.value).toBe('')
 })
 
@@ -95,7 +95,7 @@ test('checkSingleElementCondition accepts a compact parsed selector', async () =
     },
   ]
 
-  await expect(TestFrameWork.checkSingleElementCondition(parsedSelector, 'toHaveText', { text: 'Save' })).resolves.toEqual({ error: false })
+  await expect(TestFrameWork.checkSingleElementCondition(parsedSelector, 'toHaveText', { text: 'Save' })).resolves.toStrictEqual({ error: false })
 })
 
 test('checkMultiElementCondition accepts a compact parsed selector', async () => {
@@ -111,7 +111,7 @@ test('checkMultiElementCondition accepts a compact parsed selector', async () =>
     },
   ]
 
-  await expect(TestFrameWork.checkMultiElementCondition(parsedSelector, 'toHaveCount', { count: 2 })).resolves.toEqual({ error: false })
+  await expect(TestFrameWork.checkMultiElementCondition(parsedSelector, 'toHaveCount', { count: 2 })).resolves.toStrictEqual({ error: false })
 })
 
 test('checkSingleElementCondition waits for a matching element', async () => {
@@ -123,7 +123,7 @@ test('checkSingleElementCondition waits for a matching element', async () => {
   ]
   const pending = TestFrameWork.checkSingleElementCondition(parsedSelector, 'toHaveText', { text: 'Save' })
   document.body.innerHTML = '<button class="target">Save</button>'
-  await expect(pending).resolves.toEqual({ error: false })
+  await expect(pending).resolves.toStrictEqual({ error: false })
 })
 
 test('checkMultiElementCondition waits for matching elements', async () => {
@@ -135,7 +135,7 @@ test('checkMultiElementCondition waits for matching elements', async () => {
   ]
   const pending = TestFrameWork.checkMultiElementCondition(parsedSelector, 'toHaveCount', { count: 2 })
   document.body.innerHTML = '<div class="target"></div><div class="target"></div>'
-  await expect(pending).resolves.toEqual({ error: false })
+  await expect(pending).resolves.toStrictEqual({ error: false })
 })
 
 test('condition checks continue to accept a legacy locator', async () => {
@@ -151,8 +151,8 @@ test('condition checks continue to accept a legacy locator', async () => {
     _selector: '.target',
   }
 
-  await expect(TestFrameWork.checkSingleElementCondition(locator, 'toBeVisible', {})).resolves.toEqual({ error: false })
-  await expect(TestFrameWork.checkMultiElementCondition(locator, 'toHaveCount', { count: 1 })).resolves.toEqual({ error: false })
+  await expect(TestFrameWork.checkSingleElementCondition(locator, 'toBeVisible', {})).resolves.toStrictEqual({ error: false })
+  await expect(TestFrameWork.checkMultiElementCondition(locator, 'toHaveCount', { count: 1 })).resolves.toStrictEqual({ error: false })
 })
 
 test('condition error values accept compact and legacy locators', async () => {
@@ -164,7 +164,7 @@ test('condition error values accept compact and legacy locators', async () => {
     },
   ]
 
-  expect(await TestFrameWork.checkConditionError('toHaveText', parsedSelector)).toEqual({
+  expect(await TestFrameWork.checkConditionError('toHaveText', parsedSelector)).toStrictEqual({
     actual: 'Save',
     wasFound: true,
   })
@@ -173,7 +173,7 @@ test('condition error values accept compact and legacy locators', async () => {
       _parsed: parsedSelector,
       _selector: '.target',
     }),
-  ).toEqual({
+  ).toStrictEqual({
     actual: 'Save',
     wasFound: true,
   })
@@ -182,11 +182,11 @@ test('condition error values accept compact and legacy locators', async () => {
 test('numeric condition IDs check elements and retrieve failure details', async () => {
   document.body.innerHTML = '<button class="target">Save</button>'
   const selector = [{ selector: '.target', type: 'css' as const }]
-  await expect(TestFrameWork.checkSingleElementCondition(selector, 11, { text: 'Save' })).resolves.toEqual({ error: false })
-  await expect(TestFrameWork.checkMultiElementCondition(selector, 7, { count: 1 })).resolves.toEqual({ error: false })
-  expect(await TestFrameWork.checkConditionError(11, selector)).toEqual({ actual: 'Save', wasFound: true })
+  await expect(TestFrameWork.checkSingleElementCondition(selector, 11, { text: 'Save' })).resolves.toStrictEqual({ error: false })
+  await expect(TestFrameWork.checkMultiElementCondition(selector, 7, { count: 1 })).resolves.toStrictEqual({ error: false })
+  expect(await TestFrameWork.checkConditionError(11, selector)).toStrictEqual({ actual: 'Save', wasFound: true })
   document.body.replaceChildren()
-  expect(await TestFrameWork.checkConditionError(11, selector)).toEqual({ actual: '', wasFound: false })
+  expect(await TestFrameWork.checkConditionError(11, selector)).toStrictEqual({ actual: '', wasFound: false })
 })
 
 test('screenshot matcher reports a missing element and fixture URI', async () => {

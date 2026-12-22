@@ -24,15 +24,15 @@ test('orders input before and after a delayed shortcut while preserving concurre
   const third = EditorEventQueue.runInput(async () => {
     calls.push('third input')
   })
-  expect(calls).toEqual(['first input'])
+  expect(calls).toStrictEqual(['first input'])
   inputDone.resolve()
   await first
   await Promise.resolve()
   await Promise.resolve()
-  expect(calls).toEqual(['first input', 'shortcut'])
+  expect(calls).toStrictEqual(['first input', 'shortcut'])
   shortcutDone.resolve()
   await Promise.all([shortcut, second, third])
-  expect(calls).toEqual(['first input', 'shortcut', 'second input', 'third input'])
+  expect(calls).toStrictEqual(['first input', 'shortcut', 'second input', 'third input'])
   await drain()
   expect(EditorEventQueue.hasPending()).toBe(false)
 })
@@ -52,7 +52,7 @@ test('keeps an intervening input between two shortcuts', async () => {
   })
   firstDone.resolve()
   await Promise.all([first, input, second])
-  expect(calls).toEqual(['first shortcut', 'input', 'second shortcut'])
+  expect(calls).toStrictEqual(['first shortcut', 'input', 'second shortcut'])
   await drain()
 })
 

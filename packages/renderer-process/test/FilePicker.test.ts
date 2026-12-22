@@ -54,7 +54,7 @@ test('showDirectoryPicker', async () => {
     }
   })
   // @ts-ignore
-  expect(await FilePicker.showDirectoryPicker()).toEqual({
+  expect(await FilePicker.showDirectoryPicker()).toStrictEqual({
     kind: 'directory',
     name: 'test-folder',
   })
@@ -84,7 +84,7 @@ test('showFilePicker', async () => {
     ]
   })
   // @ts-ignore
-  expect(await FilePicker.showFilePicker()).toEqual([
+  expect(await FilePicker.showFilePicker()).toStrictEqual([
     {
       kind: 'file',
       name: 'test.txt',
@@ -106,7 +106,7 @@ test('showFilePicker - fallback', async () => {
   Object.defineProperty(input, 'files', { configurable: true, value: [file] })
   input.dispatchEvent(new Event('change'))
   const [selectedFile] = await promise
-  expect(selectedFile).toEqual({ file, kind: 'file', name: 'test.txt', readonly: true })
+  expect(selectedFile).toStrictEqual({ file, kind: 'file', name: 'test.txt', readonly: true })
   expect(Object.values(selectedFile).every((value) => typeof value !== 'function')).toBe(true)
   expect(click).toHaveBeenCalledTimes(1)
   expect(document.querySelector('input[type="file"]')).toBeNull()
@@ -120,14 +120,14 @@ test('showFilePicker - fallback - canceled', async () => {
   const promise = FilePicker.showFilePicker(undefined)
   const input = document.querySelector('input[type="file"]')!
   input.dispatchEvent(new Event('cancel'))
-  await expect(promise).resolves.toEqual([])
+  await expect(promise).resolves.toStrictEqual([])
   expect(document.querySelector('input[type="file"]')).toBeNull()
   const nextPromise = FilePicker.showFilePicker(undefined)
   const nextInput = document.querySelector('input[type="file"]')!
   const file = new File(['again'], 'again.txt')
   Object.defineProperty(nextInput, 'files', { configurable: true, value: [file] })
   nextInput.dispatchEvent(new Event('change'))
-  await expect(nextPromise).resolves.toEqual([{ file, kind: 'file', name: 'again.txt', readonly: true }])
+  await expect(nextPromise).resolves.toStrictEqual([{ file, kind: 'file', name: 'again.txt', readonly: true }])
   expect(click).toHaveBeenCalledTimes(2)
   expect(document.querySelector('input[type="file"]')).toBeNull()
   click.mockRestore()

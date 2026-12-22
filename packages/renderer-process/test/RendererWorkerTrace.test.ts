@@ -44,7 +44,7 @@ test('exports sent and received renderer worker commands as json', () => {
 
   const script = document.querySelector<HTMLScriptElement>('script.RendererWorkerTrace')
   expect(script?.type).toBe('application/json')
-  expect(JSON.parse(script?.textContent || '')).toEqual({
+  expect(JSON.parse(script?.textContent || '')).toStrictEqual({
     entries: [
       {
         direction: 'sent',
@@ -70,7 +70,7 @@ test('serializes transferables without including their bytes', () => {
 
   const script = document.querySelector<HTMLScriptElement>('script.RendererWorkerTrace')
   const trace = JSON.parse(script?.textContent || '')
-  expect(trace.entries[0].params).toEqual([
+  expect(trace.entries[0].params).toStrictEqual([
     {
       byteLength: 1024,
       type: 'Uint8Array',

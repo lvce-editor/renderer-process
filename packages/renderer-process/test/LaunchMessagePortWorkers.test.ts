@@ -21,7 +21,7 @@ test('launchEditorWorker - error result', async () => {
 
   const result = await LaunchEditorWorker.launchEditorWorker({} as MessagePort)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error,
     ok: false,
   })
@@ -33,7 +33,7 @@ test('launchSyntaxHighlightingWorker - error result', async () => {
 
   const result = await LaunchSyntaxHighlightingWorker.launchSyntaxHighlightingWorker({} as MessagePort)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error,
     ok: false,
   })

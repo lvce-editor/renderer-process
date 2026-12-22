@@ -18,7 +18,7 @@ test('creates an ordered drop session with strings, files, and file system handl
       formats: ['string', 'file', 'fileSystemHandle'],
       includeElectronFilePaths: false,
     }),
-  ).resolves.toEqual([
+  ).resolves.toStrictEqual([
     { index: 0, kind: 'string', type: 'text/plain', value: 'hello' },
     { file, fileSystemHandle, index: 1, kind: 'file', name: 'notes.txt', type: 'text/plain' },
   ])

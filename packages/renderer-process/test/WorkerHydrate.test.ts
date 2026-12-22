@@ -55,7 +55,7 @@ test('RendererWorker.hydrate - stores rpc on success', async () => {
 
   const result = await RendererWorker.hydrate()
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ok: true,
     value: undefined,
   })
@@ -72,7 +72,7 @@ test('RendererWorker.hydrate - clears rpc on error', async () => {
 
   const result = await RendererWorker.hydrate()
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error,
     ok: false,
   })
@@ -88,7 +88,7 @@ test('EditorWorker.hydrate - removes ipc state on error', async () => {
 
   const result = await EditorWorker.hydrate()
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error,
     ok: false,
   })
