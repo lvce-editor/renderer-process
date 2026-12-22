@@ -537,7 +537,27 @@ const getFocusVersion = (): number => {
   return queuedFocus.version
 }
 
-export const queueCommands = (uid: number, commands: readonly (readonly unknown[])[]): number => {
+const noCommitNeeded = 0
+
+const isMounted = (uid: number): boolean => {
+  return Boolean(getViewletInstance(uid)?.state.$Viewlet?.isConnected)
+}
+
+// Returns the transaction id that must be passed to `Viewlet.commitPending`, or 0 when no commit is needed.
+//
+// View workers and renderer worker use different message ports, so there is no order between their messages.
+// First renders, widgets and focus changes depend on commands from renderer worker and must wait for a commit.
+// With `applyIfMounted`, a view worker declares that the commands only change the content of its own view.
+export const queueCommands = (uid: number, commands: readonly (readonly unknown[])[], applyIfMounted = false): number => {
+  if (applyIfMounted && PendingViewletCommands.hasPending(uid)) {
+    // Patches are based on the earlier batches, so they are applied when those are committed.
+    PendingViewletCommands.queueCommitted(uid, commands, getFocusVersion())
+    return noCommitNeeded
+  }
+  if (applyIfMounted && isMounted(uid)) {
+    executeCommands(commands)
+    return noCommitNeeded
+  }
   return PendingViewletCommands.queue(uid, commands, getFocusVersion())
 }
 

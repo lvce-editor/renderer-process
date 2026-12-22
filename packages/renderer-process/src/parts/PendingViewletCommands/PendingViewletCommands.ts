@@ -16,6 +16,21 @@ export const queue = (uid: number, commands: readonly (readonly unknown[])[], fo
   return transactionId
 }
 
+export const hasPending = (uid: number): boolean => {
+  for (const batch of pendingBatches.values()) {
+    if (batch.uid === uid) {
+      return true
+    }
+  }
+  return false
+}
+
+// The batch has no commit of its own. It is taken together with the earlier batches of the view.
+export const queueCommitted = (uid: number, commands: readonly (readonly unknown[])[], focusVersion = 0): void => {
+  const transactionId = queue(uid, commands, focusVersion)
+  pendingBatches.get(transactionId)!.committed = true
+}
+
 const focusCommands = new Set(['Viewlet.focus', 'Viewlet.focusElementByName', 'Viewlet.focusSelector', 'Viewlet.focusSelectorAfterRender'])
 
 export const take = (uid: number, transactionId: number, focusVersion = 0): readonly (readonly unknown[])[] => {
