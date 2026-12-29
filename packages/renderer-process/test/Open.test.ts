@@ -37,6 +37,16 @@ test('openUrl redirects the current window when requested', () => {
   expect(open).not.toHaveBeenCalled()
 })
 
+test('replaceUrl navigates without keeping the current page in the history', () => {
+  const replace = jest.fn()
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { location: { replace } } })
+
+  Open.replaceUrl('https://example.com/app/')
+
+  expect(replace).toHaveBeenCalledTimes(1)
+  expect(replace).toHaveBeenCalledWith('https://example.com/app/')
+})
+
 for (const redirect of [false, true]) {
   test(`Tauri opens externally without navigating the editor (redirect=${redirect})`, async () => {
     const open = jest.fn()
