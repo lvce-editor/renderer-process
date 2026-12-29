@@ -124,6 +124,7 @@ export const commandMap = {
   'OffscreenCanvas.createForPreview': OffscreenCanvas.createForPreview,
   'Open.openUrl': OpenUrl.openUrl,
   'Open.redirectToUrl': OpenUrl.redirectToUrl,
+  'Open.replaceUrl': OpenUrl.replaceUrl,
   'Performance.getMemory': Performance.getMemory,
   'Performance.measureUserAgentSpecificMemory': Performance.measureUserAgentSpecificMemory,
   'PersistentFileHandle.addHandle': PersistentFileHandle.addHandle,
