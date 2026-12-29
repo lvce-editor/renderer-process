@@ -11,7 +11,7 @@ permissions:
 jobs:
   pr:
     # Keep the check names required by main branch protection (see .github/repository-config.yml).
-    name: pr (${{ matrix.os == 'ubuntu-26.04' && 'ubuntu-24.04' || matrix.os == 'macos-26' && 'macos-15' || matrix.os }})
+    name: pr (${{ matrix.os == 'ubuntu-26.04' && 'ubuntu-24.04' || matrix.os == 'macos-26' && 'macos-26' || matrix.os }})
     strategy:
       fail-fast: false
       matrix:
