@@ -25,6 +25,14 @@ export const hasPending = (uid: number): boolean => {
   return false
 }
 
+export const getCommands = (uid: number): readonly (readonly unknown[])[] => {
+  return pendingBatches
+    .values()
+    .filter((batch) => batch.uid === uid)
+    .flatMap((batch) => batch.commands)
+    .toArray()
+}
+
 // The batch has no commit of its own. It is taken together with the earlier batches of the view.
 export const queueCommitted = (uid: number, commands: readonly (readonly unknown[])[], focusVersion = 0): void => {
   const transactionId = queue(uid, commands, focusVersion)

@@ -33,6 +33,7 @@ import * as OffscreenCanvas from '../OffscreenCanvas/OffscreenCanvas.ts'
 import * as Menu from '../OldMenu/Menu.ts'
 import * as OpenUrl from '../Open/Open.ts'
 import * as Performance from '../Performance/Performance.ts'
+import * as PreloadPendingIcons from '../PreloadPendingIcons/PreloadPendingIcons.ts'
 import * as Prompt from '../Prompt/Prompt.ts'
 import * as ScreenCapture from '../ScreenCapture/ScreenCapture.ts'
 import * as TestFramework from '../TestFrameWork/TestFrameWork.ts'
@@ -169,6 +170,7 @@ export const commandMap = {
   'Viewlet.handleError': Viewlet.handleError,
   'Viewlet.invoke': Viewlet.invoke,
   'Viewlet.loadModule': Viewlet.loadModule,
+  'Viewlet.preloadPendingIcons': PreloadPendingIcons.preloadPendingIcons,
   'Viewlet.queueCommands': Viewlet.queueCommands,
   'Viewlet.refresh': Viewlet.refresh,
   'Viewlet.registerEventListeners': Viewlet.registerEventListeners,
