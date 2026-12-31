@@ -25,6 +25,6 @@ export const handleFocus = () => {
   RendererWorker.send('Layout.handleFocus')
 }
 
-export const handleBlur = () => {
-  RendererWorker.send('Layout.handleBlur')
+export const handleBlur = (windowFocused) => {
+  RendererWorker.send('Layout.handleBlur', windowFocused)
 }

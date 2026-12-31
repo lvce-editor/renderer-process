@@ -2,6 +2,7 @@ import * as GetSashId from '../GetSashId/GetSashId.ts'
 import * as KeyBindingsEvents from '../KeyBindingsEvents/KeyBindingsEvents.ts'
 import * as PointerEvents from '../PointerEvents/PointerEvents.ts'
 import * as ViewletLayoutFunctions from './ViewletLayoutFunctions.ts'
+import * as ViewletLayoutWindowFocus from './ViewletLayoutWindowFocus.ts'
 
 export const handleSashPointerMove = (event) => {
   const { clientX, clientY } = event
@@ -37,11 +38,11 @@ export const handleResize = () => {
 }
 
 export const handleFocus = () => {
-  ViewletLayoutFunctions.handleFocus()
+  ViewletLayoutWindowFocus.handleWindowFocus()
 }
 
 export const handleBlur = () => {
-  ViewletLayoutFunctions.handleBlur()
+  ViewletLayoutWindowFocus.handleWindowBlur()
 }
 
 export const handleKeyDown = KeyBindingsEvents.handleKeyDown
