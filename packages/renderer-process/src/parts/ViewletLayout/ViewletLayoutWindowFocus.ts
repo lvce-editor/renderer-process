@@ -8,57 +8,66 @@ import * as ViewletLayoutFunctions from './ViewletLayoutFunctions.ts'
 
 const POLL_INTERVAL = 100
 
-let windowFocused = true
-let timer = 0
-
-const isFrameActive = () => {
-  return document.activeElement?.tagName === 'IFRAME'
+interface WindowFocusState {
+  intervalId: ReturnType<typeof setInterval> | undefined
+  windowFocused: boolean
 }
 
-const stopPolling = () => {
-  if (timer) {
-    clearInterval(timer)
-    timer = 0
+const focusState: WindowFocusState = {
+  intervalId: undefined,
+  windowFocused: true,
+}
+
+const isFrameActive = (): boolean => {
+  const { activeElement } = document
+  return activeElement !== null && activeElement.tagName === 'IFRAME'
+}
+
+const stopPolling = (): void => {
+  if (focusState.intervalId === undefined) {
+    return
   }
+
+  clearInterval(focusState.intervalId)
+  focusState.intervalId = undefined
 }
 
-const update = () => {
+const update = (): void => {
   const hasFocus = document.hasFocus()
-  if (hasFocus !== windowFocused) {
-    windowFocused = hasFocus
+  if (hasFocus !== focusState.windowFocused) {
+    focusState.windowFocused = hasFocus
     if (hasFocus) {
       ViewletLayoutFunctions.handleFocus()
     } else {
       ViewletLayoutFunctions.handleBlur(false)
     }
   }
-  if (isFrameActive()) {
-    if (!timer) {
-      timer = setInterval(update, POLL_INTERVAL)
-    }
-  } else {
+  if (!isFrameActive()) {
     stopPolling()
+    return
+  }
+  if (focusState.intervalId === undefined) {
+    focusState.intervalId = setInterval(update, POLL_INTERVAL)
   }
 }
 
-export const handleWindowBlur = () => {
+export const handleWindowBlur = (): void => {
   // document.hasFocus() may still report the previous state during the blur event.
   setTimeout(() => {
     if (document.hasFocus()) {
       // focus moved into an iframe of this window: close menus but keep the window active
       ViewletLayoutFunctions.handleBlur(true)
-      update()
     } else {
-      windowFocused = false
+      focusState.windowFocused = false
       ViewletLayoutFunctions.handleBlur(false)
-      // an iframe may keep the focus while the window is inactive; keep polling for reactivation
-      update()
     }
+    // an iframe may keep the focus while the window is inactive; keep polling for reactivation
+    update()
   }, 0)
 }
 
-export const handleWindowFocus = () => {
-  windowFocused = true
+export const handleWindowFocus = (): void => {
+  focusState.windowFocused = true
   ViewletLayoutFunctions.handleFocus()
   update()
 }
