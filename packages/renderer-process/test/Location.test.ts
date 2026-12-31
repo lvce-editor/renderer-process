@@ -107,13 +107,22 @@ test('hydrate applies the chat layout on direct entry and keeps it in sync with 
   expect(RendererWorker.send).toHaveBeenLastCalledWith('ExtensionHost.executeCommand', 'chat2.show')
   expect(RendererWorker.send).toHaveBeenCalledWith('Layout.enterAiNativeLayout')
 
-  history.replaceState(null, '', '/prefix/board')
-  window.dispatchEvent(new PopStateEvent('popstate'))
-  expect(RendererWorker.send).toHaveBeenLastCalledWith('ExtensionHost.executeCommand', 'chat2.showBoardLayout')
-
   history.replaceState(null, '', '/prefix/')
   window.dispatchEvent(new PopStateEvent('popstate'))
   expect(RendererWorker.send).toHaveBeenLastCalledWith('ExtensionHost.executeCommand', 'chat2.showIdeLayout')
+
+  jest.mocked(RendererWorker.send).mockClear()
+  for (const path of ['/prefix/board', '/prefix/boards']) {
+    history.replaceState(null, '', path)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    expect(RendererWorker.send).toHaveBeenLastCalledWith('Layout.showBoardLayout')
+
+    history.replaceState(null, '', '/prefix/')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    expect(RendererWorker.send).toHaveBeenLastCalledWith('Layout.leaveBoardLayout')
+  }
+  // Boards must not start the chat extension.
+  expect(RendererWorker.send).not.toHaveBeenCalledWith('ExtensionHost.executeCommand', expect.anything())
 })
 
 test.skip('getHref', () => {

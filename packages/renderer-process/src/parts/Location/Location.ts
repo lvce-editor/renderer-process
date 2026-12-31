@@ -67,7 +67,7 @@ const isChatPath = (pathName: string): boolean => {
 }
 
 const isBoardPath = (pathName: string): boolean => {
-  return /(?:^|\/)board\/?$/.test(pathName)
+  return /(?:^|\/)boards?\/?$/.test(pathName)
 }
 
 const executeExtensionCommand = (command: string): void => {
@@ -77,11 +77,13 @@ const executeExtensionCommand = (command: string): void => {
 const handlePopState = () => {
   const pathName = getPathName()
   if (isBoardPath(pathName)) {
-    executeExtensionCommand('chat2.showBoardLayout')
+    RendererWorker.send('Layout.showBoardLayout')
   } else if (isChatPath(pathName)) {
     RendererWorker.send('Layout.enterAiNativeLayout')
     executeExtensionCommand('chat2.show')
-  } else if (isChatPath(state.lastPathName) || isBoardPath(state.lastPathName)) {
+  } else if (isBoardPath(state.lastPathName)) {
+    RendererWorker.send('Layout.leaveBoardLayout')
+  } else if (isChatPath(state.lastPathName)) {
     executeExtensionCommand('chat2.showIdeLayout')
   }
   state.lastPathName = pathName
